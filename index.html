@@ -1,0 +1,739 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#00463c">
+<meta name="description" content="Web thiết kế dầm liên tục bê tông cốt thép theo TCVN 5574:2018: tải trọng, nội lực, cốt thép, xuất bản vẽ AutoCAD (DXF) và Excel.">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Dầm liên tục BTCT</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: công cụ thiết kế kết cấu cho sinh viên xây dựng, trình giảng viên
+   IDEA tập thuyết minh + bản vẽ thi công: 4 bước nối nhau, dữ liệu chảy một chiều
+   PICTURE hình kỹ thuật sống: mặt cắt sàn, biểu đồ bao M–Q, mặt cắt dọc dầm có thép
+   COLOUR nền xanh đậm #00463c cho đầu trang, trắng, lime-white, coral cảnh báo
+   TYPE Inter Tight 700 + Inter
+   LAYOUT stepper ngang dưới tiêu đề; laptop: số liệu trái, kết quả + hình phải; phone: xếp dọc */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0c1714);--ink:light-dark(#10201c,#e8f1ee);--mute:light-dark(#5a6b66,#9bb0aa);--line:light-dark(#d9e2df,#24352f);--panel:light-dark(#f4f8f6,#13221e);--green:#00463c;--lime:#e6f5c8;--acc:light-dark(#00866f,#5fd3b4);--coral:#ff6f59;--qfill:light-dark(#cfe9e1,#1d4a3f);--mfill:light-dark(#e6f5c8,#3a4a22);--mstroke:light-dark(#5f7f1f,#c4e27f);--steel:light-dark(#c2382a,#ff8a76);--load:light-dark(#b4432f,#ff9b85)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;margin:0}
+.band{padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+header{background:var(--green);color:#fff;margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 2rem)}
+h1{font:700 clamp(32px,5vw,46px)/1.05 "Inter Tight",sans-serif;letter-spacing:-.02em;margin:0 0 8px}
+header p{margin:0 0 14px;color:var(--lime);max-width:64ch}
+.tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:0 0 18px}
+.tbtn{font:600 14px Inter,sans-serif;color:#fff;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.35);border-radius:8px;min-height:40px;padding:0 14px;cursor:pointer;display:inline-flex;align-items:center}
+.tbtn:hover{background:rgba(255,255,255,.2)}
+#pmsg{font-size:14px;color:var(--lime)}
+nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+nav a{color:#fff;text-decoration:none;padding:10px 14px;border-radius:10px 10px 0 0;background:rgba(255,255,255,.08);display:flex;gap:10px;align-items:center;font-weight:600;line-height:1.2}
+nav a i{font-style:normal;flex:none;width:26px;height:26px;border-radius:50%;border:2px solid var(--lime);display:grid;place-items:center;font-size:13px}
+nav a:hover{background:rgba(255,255,255,.16)}
+nav a.on{background:var(--bg);color:var(--ink)}
+nav a.on i{background:var(--green);color:#fff;border-color:var(--green)}
+main{padding-block:28px 48px}
+.step{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:28px;align-items:start}
+h2{font:700 26px/1.15 "Inter Tight",sans-serif;letter-spacing:-.01em;margin:0 0 6px}
+h3{font:600 17px/1.3 Inter,sans-serif;margin:24px 0 8px}
+.lead{color:var(--mute);margin:0 0 18px}
+form,.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px;display:grid;gap:12px}
+label{display:grid;gap:4px;font-size:14px;font-weight:500}
+label.chk{display:flex;gap:10px;align-items:flex-start;font-weight:500;line-height:1.4}
+label.chk input{width:20px;height:20px;margin:0;flex:none;accent-color:var(--green)}
+.in{display:flex;align-items:center;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
+.in input,.in select{flex:1;font:16px Inter,sans-serif;border:0;background:transparent;color:var(--ink);padding:10px 12px;min-height:44px;width:100%}
+.in select:disabled{opacity:.5}
+.in span{padding-right:12px;color:var(--mute);font-size:14px;white-space:nowrap}
+.in:focus-within{outline:2px solid var(--acc)}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.from{font-size:14px;color:var(--mute);border-top:1px solid var(--line);padding-top:10px;margin:0}
+.from b{color:var(--ink)}
+.hint{font-size:13px;color:var(--mute);margin:0}
+.btn{font:600 15px Inter,sans-serif;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:8px;min-height:44px;padding:0 16px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+.btn:hover{border-color:var(--acc)}
+.btn.pri{background:var(--green);color:#fff;border-color:var(--green)}
+.btn.pri:hover{background:#00604f}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.mini{font:600 13px Inter,sans-serif;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:6px;min-height:34px;padding:0 10px;cursor:pointer}
+.mini:hover{border-color:var(--acc)}
+.plh{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:14px;font-weight:600}
+#tp table{font-size:13px}
+#tp th,#tp td{padding:4px 3px;text-align:center}
+#tp td input,#tp td select{width:100%;min-width:0;font:14px Inter,sans-serif;border:1px solid var(--line);border-radius:6px;padding:6px 4px;background:var(--bg);color:var(--ink);text-align:right}
+#tp td select{text-align:left}
+#tp .x{border:0;background:none;color:var(--coral);font-size:18px;cursor:pointer;width:28px;height:32px}
+.res{display:grid;grid-template-columns:repeat(auto-fit,minmax(9.5em,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-bottom:18px}
+.res div{background:var(--bg);padding:12px 14px}
+.res b{display:block;font:700 clamp(22px,3vw,28px)/1.1 "Inter Tight",sans-serif;white-space:nowrap}
+.res small{color:var(--mute);font-size:13px}
+.res .warn b{color:var(--coral)}
+.fig{position:relative;min-height:300px;border:1px solid var(--line);border-radius:12px;background:var(--bg)}
+.fig.tall{min-height:470px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{font:13px Inter,sans-serif;fill:var(--ink);paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+.scroll{overflow-x:auto;border:1px solid var(--line);border-radius:12px}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th,td{padding:8px 10px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+th{font-weight:600;background:var(--panel);font-size:13px}
+th:first-child,td:first-child,th.l,td.l{text-align:left}
+td.l{white-space:normal;min-width:12em}
+tr:last-child td{border-bottom:0}
+td.bad{color:var(--coral);font-weight:600}
+td.tag{color:var(--acc);font-weight:600;text-align:left}
+#tl td input{width:5.5em;font:14px Inter,sans-serif;border:1px solid var(--line);border-radius:6px;padding:6px;background:var(--bg);color:var(--ink);text-align:right}
+tfoot td{font-weight:700;background:var(--panel)}
+ol.steps{margin:0;padding-left:22px;display:grid;gap:6px;font-variant-numeric:tabular-nums}
+.secs{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px}
+.sec{border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center;font-size:14px}
+.sec svg{width:100%;height:150px;display:block}
+.sec b{display:block}
+.sec small{color:var(--mute);display:block}
+.msg{border-left:4px solid var(--coral);background:var(--panel);padding:10px 14px;border-radius:0 8px 8px 0;margin-bottom:14px}
+.next{display:flex;justify-content:flex-end;gap:10px;margin-top:22px;flex-wrap:wrap}
+.note{font-size:14px;color:var(--mute);margin:8px 0 0}
+.selrow{max-width:360px;margin-bottom:10px}
+#verr{border-left:4px solid var(--coral);background:var(--panel);padding:12px 16px;border-radius:0 10px 10px 0;margin-bottom:20px}
+#verr b{color:var(--coral)}
+#verr ul{margin:6px 0 0;padding-left:20px}
+main.bad .step>div:last-child{opacity:.3;pointer-events:none;user-select:none}
+footer{border-top:1px solid var(--line);padding-block:18px;color:var(--mute);font-size:14px}
+@media(max-width:760px){.step{grid-template-columns:minmax(0,1fr)}nav a{flex-direction:column;gap:4px;padding:8px 4px;font-size:13px;text-align:center}}
+</style>
+
+</head>
+<body>
+<header class="band"><div class="wrap">
+<h1>Thiết kế dầm liên tục BTCT</h1>
+<p>Từ tải trọng đến bản vẽ thi công trong 4 bước. Gối khớp, gối ngàm, công xôn, lực tập trung, tiết diện chữ T và cốt kép. Tính theo TCVN 5574:2018.</p>
+<div class="tools">
+<button type="button" class="tbtn" id="psave">Lưu dự án</button>
+<label class="tbtn">Mở dự án<input type="file" id="popen" accept=".json,application/json" hidden></label>
+<span id="pmsg"></span>
+</div>
+<nav>
+<a href="#b1" data-s="1"><i>1</i>Tải trọng</a>
+<a href="#b2" data-s="2"><i>2</i>Nội lực</a>
+<a href="#b3" data-s="3"><i>3</i>Cốt thép</a>
+<a href="#b4" data-s="4"><i>4</i>Bản vẽ, xuất file</a>
+</nav></div></header>
+
+<main class="band"><div class="wrap">
+<div id="verr" role="alert" hidden></div>
+
+<!-- ===== BƯỚC 1 ===== -->
+<section id="st1" class="step">
+<div>
+<h2>Tải trọng tác dụng lên dầm</h2>
+<p class="lead">Tĩnh tải từ sàn, bản thân dầm, tường xây và hoạt tải theo công năng.</p>
+<form id="f1">
+<div class="row2"><label>Bề rộng dầm b<div class="in"><input id="b" type="number" value="220"><span>mm</span></div></label>
+<label>Chiều cao h<div class="in"><input id="h" type="number" value="450"><span>mm</span></div></label></div>
+<label>Bề rộng sàn truyền tải lên dầm<div class="in"><input id="ls" type="number" value="2.4" step="0.1"><span>m</span></div></label>
+<label>Công năng<div class="in"><select id="use"></select></div></label>
+<div class="row2"><label>Hoạt tải tiêu chuẩn<div class="in"><input id="ptc" type="number" value="2" step="0.1"><span>kN/m²</span></div></label>
+<label>Hệ số độ tin cậy<div class="in"><input id="np" type="number" value="1.2" step="0.05"></div></label></div>
+<div class="row2"><label>Tường xây cao<div class="in"><input id="ht" type="number" value="0" step="0.1"><span>m</span></div></label>
+<label>Tường dày<div class="in"><input id="tt" type="number" value="220"><span>mm</span></div></label></div>
+</form>
+<p class="note">Hoạt tải và hệ số là giá trị tham khảo, kiểm tra lại theo TCVN 2737:2023 cho công trình cụ thể.</p>
+</div>
+<div>
+<div id="r1"></div>
+<div class="fig"><svg id="sv1"></svg></div>
+<h3>Cấu tạo các lớp sàn (sửa trực tiếp trong bảng)</h3>
+<div class="scroll"><table id="tl"></table></div>
+<h3>Tổng hợp tải trọng lên dầm</h3>
+<div class="scroll"><table id="tg"></table></div>
+<div class="next"><a class="btn pri" href="#b2">Sang bước 2: Nội lực</a></div>
+</div></section>
+
+<!-- ===== BƯỚC 2 ===== -->
+<section id="st2" class="step" hidden>
+<div>
+<h2>Nội lực và biểu đồ bao</h2>
+<p class="lead">Phương pháp phần tử hữu hạn (ma trận độ cứng), xếp hoạt tải bất lợi lên từng nhịp.</p>
+<form id="f2">
+<label>Chiều dài các nhịp (ngăn cách bằng dấu ;)<div class="in"><input id="spans" type="text" value="6; 6,6; 6"><span>m</span></div></label>
+<div class="row2"><label>Gối đầu trái<div class="in"><select id="supL"><option value="khop">Khớp</option><option value="ngam">Ngàm</option></select></div></label>
+<label>Gối đầu phải<div class="in"><select id="supR"><option value="khop">Khớp</option><option value="ngam">Ngàm</option></select></div></label></div>
+<div class="row2"><label>Công xôn trái<div class="in"><input id="cl" type="number" value="0" step="0.1" min="0"><span>m</span></div></label>
+<label>Công xôn phải<div class="in"><input id="cr" type="number" value="0" step="0.1" min="0"><span>m</span></div></label></div>
+<p class="hint">Công xôn dài 0 m là không có. Có công xôn thì gối ở đầu đó là gối khớp đỡ dầm.</p>
+<div class="plh">Lực tập trung trên nhịp <button type="button" class="mini" id="addP">+ Thêm lực</button></div>
+<div id="tp"></div>
+<p class="from">Lấy từ bước 1: tĩnh tải g = <b id="g2"></b> kN/m, hoạt tải p = <b id="p2"></b> kN/m, phân bố đều trên toàn dầm kể cả công xôn.<br>Tính dầm chính: ở bước 1 đặt l<sub>s</sub> = 0, nhập phản lực của dầm phụ làm lực tập trung.</p>
+</form>
+</div>
+<div>
+<div id="r2"></div>
+<div class="fig tall"><svg id="sv2"></svg></div>
+<h3>Giá trị thiết kế</h3>
+<div class="scroll"><table id="t2"></table></div>
+<h3>Cách tính</h3><ol class="steps" id="k2"></ol>
+<div class="next"><a class="btn" href="#b1">Quay lại</a><a class="btn pri" href="#b3">Sang bước 3: Cốt thép</a></div>
+</div></section>
+
+<!-- ===== BƯỚC 3 ===== -->
+<section id="st3" class="step" hidden>
+<div>
+<h2>Tính cốt thép</h2>
+<p class="lead">Cốt dọc tại giữa nhịp và trên gối, cốt đai theo lực cắt.</p>
+<form id="f3">
+<label>Khoảng cách a (tâm thép đến mép)<div class="in"><input id="a" type="number" value="40"><span>mm</span></div></label>
+<label>Cấp bê tông<div class="in"><select id="cls"><option>B20</option><option selected>B25</option><option>B30</option><option>B35</option></select></div></label>
+<label>Thép dọc<div class="in"><select id="rs"><option value="260">CB300-V (Rs = Rsc = 260 MPa)</option><option value="350" selected>CB400-V (Rs = Rsc = 350 MPa)</option></select></div></label>
+<label>Cốt đai (CB240-T, 2 nhánh)<div class="in"><select id="dw"><option value="6">Φ6</option><option value="8" selected>Φ8</option></select></div></label>
+<label class="chk"><input type="checkbox" id="tsec" checked>Kể cánh sàn khi tính mô men dương (tiết diện chữ T)</label>
+<label>Khoảng cách tim các dầm song song<div class="in"><input id="bsp" type="number" step="0.1" placeholder="để trống: lấy bằng ls"><span>m</span></div></label>
+<p class="from">Nội lực lấy từ bước 2. Khi α<sub>m</sub> > α<sub>R</sub> chương trình tự tính cốt kép, khoảng cách tâm thép chịu nén a' lấy bằng a.</p>
+</form>
+</div>
+<div>
+<div id="r3"></div>
+<h3>Cốt thép dọc</h3>
+<div class="scroll"><table id="t3"></table></div>
+<h3>Cốt đai</h3>
+<div class="scroll"><table id="t3w"></table></div>
+<h3>Mặt cắt ngang</h3>
+<div class="secs" id="secs3"></div>
+<h3>Cách tính chi tiết</h3>
+<label class="selrow">Chọn tiết diện<div class="in"><select id="ssel"></select></div></label>
+<ol class="steps" id="k3"></ol>
+<div class="next"><a class="btn" href="#b2">Quay lại</a><a class="btn pri" href="#b4">Sang bước 4: Bản vẽ</a></div>
+</div></section>
+
+<!-- ===== BƯỚC 4 ===== -->
+<section id="st4" class="step" hidden>
+<div>
+<h2>Bản vẽ và xuất file</h2>
+<p class="lead">Mặt cắt dọc, mặt cắt ngang và bảng thống kê cốt thép.</p>
+<div class="panel">
+<button class="btn pri" id="xdxf" type="button">Xuất bản vẽ AutoCAD (.dxf)</button>
+<button class="btn pri" id="xxls" type="button">Xuất bảng tính Excel (.xlsx)</button>
+<p class="note" id="xmsg">File DXF vẽ đúng tỷ lệ 1:1, đơn vị mm, chia layer BETONG, THEP, THEP_DAI, KICHTHUOC, CHU.</p>
+</div>
+<h3>Đơn giá vật liệu</h3>
+<form id="f4">
+<label>Cốt thép (gia công, lắp dựng)<div class="in"><input id="uS" type="number" step="500" value="18000"><span>đ/kg</span></div></label>
+<label>Bê tông thương phẩm<div class="in"><input id="uC" type="number" step="10000" value="1300000"><span>đ/m³</span></div></label>
+<label>Ván khuôn dầm<div class="in"><input id="uF" type="number" step="5000" value="200000"><span>đ/m²</span></div></label>
+<p class="hint">Giá điền sẵn chỉ là ví dụ. Nhập theo báo giá thực tế hoặc công bố giá vật liệu của Sở Xây dựng địa phương.</p>
+</form>
+</div>
+<div>
+<div id="r4"></div>
+<h3>Mặt cắt dọc dầm</h3>
+<div class="scroll"><div class="fig" style="min-width:640px"><svg id="sv4"></svg></div></div>
+<p class="note">Hình trên web phóng to chiều cao để dễ nhìn, file DXF đúng tỷ lệ.</p>
+<h3>Mặt cắt ngang</h3>
+<div class="secs" id="secs4"></div>
+<h3>Bảng thống kê cốt thép</h3>
+<div class="scroll"><table id="t4"></table></div>
+<h3>Ước tính chi phí vật liệu</h3>
+<div class="scroll"><table id="t5"></table></div>
+<p class="note">Chỉ tính vật liệu chính của dầm để so sánh phương án, không phải dự toán (chưa có nhân công, máy thi công, hao hụt, chi phí chung, thuế).</p>
+<div class="next"><a class="btn" href="#b3">Quay lại</a></div>
+</div></section>
+
+</div></main>
+<footer class="band"><div class="wrap">Project môn Lập trình ứng dụng trong xây dựng · Sinh viên: Đỗ Trường Giang · MSV 222533100</div></footer>
+
+<script>
+{
+const $=id=>document.getElementById(id), v=id=>{const x=parseFloat(String($(id).value).replace(',','.'));return isFinite(x)?x:0;};
+const n=(x,d=2)=>Number(x).toLocaleString('vi-VN',{minimumFractionDigits:d,maximumFractionDigits:d});
+const card=(l,val,u,w)=>`<div class="${w?'warn':''}"><small>${l}</small><b>${val}</b><small>${u}</small></div>`;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const AX='ABCDEFGHIJKL';
+const CLS={B20:[11.5,0.9],B25:[14.5,1.05],B30:[17,1.15],B35:[19.5,1.3]};
+const USE=[['Nhà ở (phòng ở)',1.5],['Văn phòng',2.0],['Lớp học',2.0],['Hành lang, cầu thang',3.0],['Cửa hàng, sảnh',4.0],['Tự nhập',null]];
+const LAY=[{n:'Gạch lát nền',t:10,g:20,f:1.1},{n:'Vữa lót',t:20,g:18,f:1.3},{n:'Bản sàn BTCT',t:100,g:25,f:1.1},{n:'Vữa trát trần',t:15,g:18,f:1.3}];
+const S={};
+let PL=[],lastNs=-1;   // PL: lực tập trung {s: nhịp (0..), a: m, G: kN tĩnh, P: kN hoạt}
+
+/* ---------- BƯỚC 1: tải trọng ---------- */
+$('use').innerHTML=USE.map((u,i)=>`<option value="${i}" ${i==1?'selected':''}>${u[0]}${u[1]?' ('+n(u[1],1)+' kN/m²)':''}</option>`).join('');
+$('use').onchange=()=>{const u=USE[$('use').value];if(u[1]!=null){$('ptc').value=u[1];$('np').value=u[1]<2?1.3:1.2;}calcAll();};
+$('tl').innerHTML=`<thead><tr><th>Lớp</th><th>Dày (mm)</th><th>γ (kN/m³)</th><th>Hệ số n</th><th>g<sup>tt</sup> (kN/m²)</th></tr></thead><tbody>`+
+ LAY.map((r,i)=>`<tr><td>${r.n}</td><td><input id="lt${i}" type="number" value="${r.t}"></td><td><input id="lg${i}" type="number" value="${r.g}"></td><td><input id="lf${i}" type="number" step="0.05" value="${r.f}"></td><td id="lv${i}"></td></tr>`).join('')+`</tbody><tfoot><tr><td colspan="4">Tổng tĩnh tải sàn g<sub>s</sub></td><td id="lsum"></td></tr></tfoot>`;
+function calc1(){
+  const b=v('b'),h=v('h'),ls=Math.max(0,v('ls')),ptc=v('ptc'),np=v('np'),ht=v('ht'),tt=v('tt');
+  let gs=0;LAY.forEach((r,i)=>{r.t=v('lt'+i);r.g=v('lg'+i);r.f=v('lf'+i);r.v=r.t/1000*r.g*r.f;gs+=r.v;$('lv'+i).textContent=n(r.v,3);});
+  $('lsum').textContent=n(gs,3);
+  const hs=LAY[2].t, gsl=gs*ls, gd=b*(h-hs)/1e6*25*1.1, gt=ht*tt/1000*18*1.1, g=gsl+gd+gt, p=ptc*np*ls;
+  Object.assign(S,{b,h,ls,hs,gs,gsl,gd,gt,g,p,ptc,np,ht,tt});
+  $('r1').innerHTML=`<div class="res">${card('Tĩnh tải g',n(g),'kN/m')}${card('Hoạt tải p',n(p),'kN/m')}${card('Tổng q = g + p',n(g+p),'kN/m')}</div>`;
+  $('tg').innerHTML=`<thead><tr><th>Thành phần</th><th>Cách tính</th><th>kN/m</th></tr></thead><tbody>
+  <tr><td>Sàn truyền vào</td><td>g<sub>s</sub>·l<sub>s</sub> = ${n(gs,3)}·${n(ls,1)}</td><td>${n(gsl)}</td></tr>
+  <tr><td>Bản thân dầm</td><td>b·(h − h<sub>s</sub>)·25·1,1 = ${n(b/1000,2)}·${n((h-hs)/1000,2)}·27,5</td><td>${n(gd)}</td></tr>
+  <tr><td>Tường xây</td><td>h<sub>t</sub>·t·18·1,1 = ${n(ht,1)}·${n(tt/1000,2)}·19,8</td><td>${n(gt)}</td></tr>
+  <tr><td>Hoạt tải</td><td>p<sup>tc</sup>·n·l<sub>s</sub> = ${n(ptc,1)}·${n(np,2)}·${n(ls,1)}</td><td>${n(p)}</td></tr></tbody>
+  <tfoot><tr><td colspan="2">Tĩnh tải g / hoạt tải p</td><td>${n(g)} / ${n(p)}</td></tr></tfoot>`;
+}
+function draw1(){
+  const s=$('sv1'),W=s.clientWidth,H=s.clientHeight;if(!W)return;
+  const {b,h,ls,hs,ht}=S,tot=Math.max(ls*1000,b+400),sc=Math.min((W-80)/tot,(H-110)/(h+(ht?600:0)+150));
+  const cx=W/2,ys=60+(ht?600*sc:0)+40,bw=b*sc,sw=ls*1000*sc,hh=h*sc,hsp=hs*sc;
+  let ar='';for(let i=0;i<=8;i++){const x=cx-Math.max(sw,bw)/2+Math.max(sw,bw)*i/8;ar+=`<line x1="${x}" y1="${ys-36}" x2="${x}" y2="${ys-6}" stroke="var(--acc)" marker-end="url(#a1)"/>`;}
+  s.innerHTML=`<defs><marker id="a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="var(--acc)"/></marker></defs>
+  <g>${ar}</g><line x1="${cx-Math.max(sw,bw)/2}" y1="${ys-36}" x2="${cx+Math.max(sw,bw)/2}" y2="${ys-36}" stroke="var(--acc)"/>
+  ${ht?`<rect x="${cx-S.tt*sc/2}" y="${ys-6-600*sc}" width="${S.tt*sc}" height="${600*sc}" fill="var(--panel)" stroke="var(--mute)" stroke-dasharray="4 3"/><text x="${cx+S.tt*sc/2+8}" y="${ys-20-300*sc}">tường cao ${n(ht,1)} m</text>`:''}
+  ${sw>0?`<rect x="${cx-sw/2}" y="${ys}" width="${sw}" height="${hsp}" fill="var(--qfill)" stroke="var(--ink)"/>`:''}
+  <rect x="${cx-bw/2}" y="${ys}" width="${bw}" height="${hh}" fill="var(--qfill)" stroke="var(--ink)" stroke-width="2"/>
+  <text x="${cx}" y="${ys+hh+22}" text-anchor="middle">dầm ${S.b}×${S.h}</text>
+  <text x="${cx-Math.max(sw,bw)/2}" y="${ys-44}">g + p = ${n(S.g+S.p)} kN/m</text>
+  ${sw>0?`<line x1="${cx-sw/2}" y1="${ys+hsp+14}" x2="${cx-bw/2-10}" y2="${ys+hsp+14}" stroke="var(--mute)"/>
+  <text x="${cx-sw/2}" y="${ys+hsp+32}">l<tspan font-size="10" dy="3">s</tspan><tspan dy="-3"> = ${n(ls,1)} m</tspan></text>`:''}`;
+}
+
+/* ---------- BƯỚC 2: nội lực bằng phần tử hữu hạn dầm ----------
+   Mỗi nút có 2 ẩn: chuyển vị đứng v (lên +) và góc xoay θ (ngược chiều kim đồng hồ +).
+   EI như nhau trên toàn dầm nên lấy EI = 1, không ảnh hưởng đến nội lực. */
+const keMat=L=>{const a=12/L**3,b=6/L**2,c=4/L,d=2/L;return [[a,b,-a,b],[b,c,-b,d],[-a,-b,a,-b],[b,d,-b,c]];};
+function gauss(A,y){ // khử Gauss có chọn phần tử trụ
+  const N=y.length;A=A.map(r=>r.slice());y=y.slice();
+  for(let c=0;c<N;c++){let p=c;for(let i=c+1;i<N;i++)if(Math.abs(A[i][c])>Math.abs(A[p][c]))p=i;
+    [A[c],A[p]]=[A[p],A[c]];[y[c],y[p]]=[y[p],y[c]];
+    for(let i=c+1;i<N;i++){const f=A[i][c]/A[c][c];for(let k=c;k<N;k++)A[i][k]-=f*A[c][k];y[i]-=f*y[c];}}
+  const x=Array(N).fill(0);for(let i=N-1;i>=0;i--){let s=y[i];for(let k=i+1;k<N;k++)s-=A[i][k]*x[k];x[i]=s/A[i][i];}
+  return x;
+}
+function solve(seg,fix,cases){
+  const nn=seg.length+1,N=2*nn,K=Array.from({length:N},()=>Array(N).fill(0));
+  seg.forEach((s,e)=>{const k=keMat(s.L);for(let i=0;i<4;i++)for(let j=0;j<4;j++)K[2*e+i][2*e+j]+=k[i][j];});
+  const free=[];for(let i=0;i<nn;i++){if(!fix[i].v)free.push(2*i);if(!fix[i].t)free.push(2*i+1);}
+  const Kf=free.map(i=>free.map(j=>K[i][j]));
+  return cases.map(c=>{
+    // phản lực ngàm hai đầu của từng phần tử do tải trên phần tử: [V1, M1, V2, M2]
+    const R=seg.map((s,e)=>{const L=s.L,w=c.w[e]||0,r=[w*L/2,w*L*L/12,w*L/2,-w*L*L/12];
+      (c.P[e]||[]).forEach(({a,P})=>{const b=L-a;r[0]+=P*b*b*(3*a+b)/L**3;r[1]+=P*a*b*b/L**2;r[2]+=P*a*a*(a+3*b)/L**3;r[3]-=P*a*a*b/L**2;});return r;});
+    const F=Array(N).fill(0);R.forEach((r,e)=>{for(let i=0;i<4;i++)F[2*e+i]-=r[i];});   // tải quy về nút
+    const x=gauss(Kf,free.map(i=>F[i])),d=Array(N).fill(0);free.forEach((g,i)=>d[g]=x[i]);
+    return seg.map((s,e)=>{const k=keMat(s.L),de=[0,1,2,3].map(i=>d[2*e+i]);
+      const f=R[e].map((r,i)=>r+k[i].reduce((t,kk,j)=>t+kk*de[j],0));   // lực đầu phần tử = k·d + phản lực ngàm
+      return {V1:f[0],M1:f[1],w:c.w[e]||0,P:c.P[e]||[]};});
+  });
+}
+// nội lực tại x trong phần tử: M dương = căng thớ dưới
+const ev=(o,x)=>{let M=o.V1*x-o.M1-o.w*x*x/2,Q=o.V1-o.w*x;o.P.forEach(({a,P})=>{if(x>a){M-=P*(x-a);Q-=P;}});return [M,Q];};
+const parseSpans=()=>$('spans').value.replace(/,\s+/g,';').split(/[;\s]+/).map(t=>parseFloat(t.replace(',','.'))).filter(x=>x>=0.5&&x<=30).slice(0,8);
+
+function renderPL(){
+  const ns=Math.max(1,parseSpans().length);
+  PL.forEach(q=>{if(q.s>=ns)q.s=ns-1;});
+  $('tp').innerHTML=PL.length?`<table><thead><tr><th>Nhịp</th><th>a (m)</th><th>G (kN)</th><th>P (kN)</th><th></th></tr></thead><tbody>`+
+    PL.map((q,i)=>`<tr><td><select data-i="${i}" data-f="s">${Array.from({length:ns},(_,k)=>`<option value="${k}" ${k==q.s?'selected':''}>${k+1}</option>`).join('')}</select></td>
+    <td><input data-i="${i}" data-f="a" type="number" step="0.1" value="${q.a}"></td><td><input data-i="${i}" data-f="G" type="number" value="${q.G}"></td>
+    <td><input data-i="${i}" data-f="P" type="number" value="${q.P}"></td><td><button type="button" class="x" data-del="${i}" aria-label="Xoá">×</button></td></tr>`).join('')+
+    `</tbody></table><p class="hint">a: khoảng cách từ gối trái của nhịp. G: phần tĩnh tải, P: phần hoạt tải.</p>`:'<p class="hint">Chưa có lực tập trung.</p>';
+}
+$('tp').addEventListener('input',e=>{const t=e.target,i=+t.dataset.i,f=t.dataset.f;if(!f||!PL[i])return;PL[i][f]=f=='s'?+t.value:(parseFloat(String(t.value).replace(',','.'))||0);});
+$('tp').addEventListener('click',e=>{const d=e.target.dataset.del;if(d==null)return;PL.splice(+d,1);renderPL();calcAll();});
+$('addP').onclick=()=>{const L=parseSpans();PL.push({s:0,a:+((L[0]||6)/2).toFixed(2),G:20,P:10});renderPL();calcAll();};
+
+function calc2(){
+  let L=parseSpans();if(!L.length)L=[6];
+  if(L.length!==lastNs){lastNs=L.length;renderPL();}
+  const cl=Math.max(0,v('cl')),cr=Math.max(0,v('cr')),{g,p}=S;
+  $('supL').disabled=cl>0;$('supR').disabled=cr>0;
+  const seg=[];if(cl>0)seg.push({t:'cl',L:cl});L.forEach((l,i)=>seg.push({t:'sp',L:l,i}));if(cr>0)seg.push({t:'cr',L:cr});
+  const nn=seg.length+1,X=[0];seg.forEach(s=>X.push(X[X.length-1]+s.L));
+  const fix=Array.from({length:nn},()=>({v:false,t:false})),first=cl>0?1:0,last=nn-1-(cr>0?1:0);
+  for(let j=first;j<=last;j++)fix[j].v=true;
+  if(!cl&&$('supL').value=='ngam')fix[0].t=true;
+  if(!cr&&$('supR').value=='ngam')fix[nn-1].t=true;
+  const lab={};for(let j=first,k=0;j<=last;j++,k++)lab[j]=AX[k];
+  seg.forEach((s,e)=>{s.nm=s.t=='sp'?`Nhịp ${lab[e]}–${lab[e+1]}`:s.t=='cl'?'Công xôn trái':'Công xôn phải';});
+  // lực tập trung theo phần tử
+  const Pd={},Pl={};
+  PL.forEach(q=>{const e=seg.findIndex(s=>s.t=='sp'&&s.i==q.s);if(e<0)return;const a=Math.min(Math.max(q.a,0.001),seg[e].L-0.001);
+    if(q.G)(Pd[e]=Pd[e]||[]).push({a,P:q.G});if(q.P)(Pl[e]=Pl[e]||[]).push({a,P:q.P});});
+  // các trường hợp tải: tĩnh tải toàn dầm + hoạt tải từng phần tử
+  const cases=[{w:seg.map(()=>g),P:Pd}];seg.forEach((s,e)=>cases.push({w:seg.map((_,k)=>k==e?p:0),P:{[e]:Pl[e]||[]}}));
+  const res=solve(seg,fix,cases);
+  const pts=[];
+  seg.forEach((s,e)=>{const xs=new Set();for(let k=0;k<=48;k++)xs.add(s.L*k/48);
+    [...(Pd[e]||[]),...(Pl[e]||[])].forEach(({a})=>{xs.add(a-1e-6);xs.add(a+1e-6);});
+    [...xs].sort((u,w)=>u-w).forEach(x=>{let Mx=0,Mn=0,Qx=0,Qn=0;
+      res.forEach((r,ci)=>{const [m,q]=ev(r[e],x);if(!ci){Mx+=m;Mn+=m;Qx+=q;Qn+=q;}else{Mx+=Math.max(m,0);Mn+=Math.min(m,0);Qx+=Math.max(q,0);Qn+=Math.min(q,0);}});
+      pts.push({s:e,x:X[e]+x,xl:x,Mx,Mn,Qx,Qn});});});
+  seg.forEach((s,e)=>{const sp=pts.filter(q=>q.s==e);s.p0=sp[0];s.p1=sp[sp.length-1];
+    s.Mmax=sp.reduce((u,q)=>q.Mx>u.Mx?q:u,sp[0]);s.Q=Math.max(...sp.map(q=>Math.max(q.Qx,-q.Qn)));});
+  const hog=[];for(let j=0;j<nn;j++){if(!fix[j].v)continue;const c=[];if(j>0)c.push(seg[j-1].p1.Mn);if(j<nn-1)c.push(seg[j].p0.Mn);
+    const m=Math.min(...c);if(m<-0.05)hog.push({j,M:m,lab:lab[j],x:X[j]});}
+  Object.assign(S,{L,ns:L.length,seg,X,nn,fix,lab,hog,pts,Ltot:X[nn-1],cl,cr,Pd,Pl,ncase:cases.length});
+  $('g2').textContent=n(g);$('p2').textContent=n(p);
+  const sps=seg.filter(s=>s.t=='sp'),mN=Math.max(...sps.map(s=>s.Mmax.Mx)),mG=hog.length?Math.min(...hog.map(o=>o.M)):0;
+  $('r2').innerHTML=`<div class="res">${card('M nhịp lớn nhất',n(mN),'kNm')}${card('M gối lớn nhất',hog.length?n(mG):'—','kNm')}${card('Q lớn nhất',n(Math.max(...seg.map(s=>s.Q))),'kN')}${card('Số trường hợp tải',cases.length,'1 tĩnh tải + '+seg.length+' hoạt tải')}</div>`;
+  let rows='';const hr=j=>{const o=hog.find(z=>z.j==j);return o?`<tr><td>Gối ${o.lab}${fix[j].t?' (ngàm)':''}</td><td>${n(o.M)}</td><td>—</td><td>—</td></tr>`:'';};
+  seg.forEach((s,e)=>{if(e==0)rows+=hr(0);
+    rows+=s.t=='sp'?`<tr><td>${s.nm} (L = ${n(s.L,2)} m)</td><td>${n(s.Mmax.Mx)}</td><td>${n(s.Mmax.xl)} m</td><td>${n(s.Q)}</td></tr>`
+      :`<tr><td>${s.nm} (L = ${n(s.L,2)} m)</td><td>—</td><td>—</td><td>${n(s.Q)}</td></tr>`;
+    rows+=hr(e+1);});
+  $('t2').innerHTML=`<thead><tr><th>Tiết diện</th><th>M (kNm)</th><th>Vị trí M<sub>max</sub> (từ đầu nhịp)</th><th>|Q|max (kN)</th></tr></thead><tbody>${rows}</tbody>`;
+  const nsp=sps.length,ncs=seg.length-nsp;
+  $('k2').innerHTML=[
+   `Chia dầm thành ${seg.length} phần tử (${nsp} nhịp${ncs?', '+ncs+' công xôn':''}) và ${nn} nút. Mỗi nút có 2 ẩn: chuyển vị đứng v và góc xoay θ.`,
+   `Ma trận độ cứng phần tử: k = (EI/L³)·[12, 6L, −12, 6L; 6L, 4L², −6L, 2L²; −12, −6L, 12, −6L; 6L, 2L², −6L, 4L²]. Ghép các k thành ma trận độ cứng tổng thể K. EI như nhau trên mọi nhịp nên triệt tiêu, không cần nhập.`,
+   `Điều kiện biên: gối khớp v = 0; gối ngàm v = 0 và θ = 0; đầu công xôn tự do. Gối đầu trái: ${cl?'đỡ công xôn':(fix[0].t?'ngàm':'khớp')}; gối đầu phải: ${cr?'đỡ công xôn':(fix[nn-1].t?'ngàm':'khớp')}.`,
+   `Tải trên phần tử quy về nút bằng phản lực ngàm hai đầu. Tải phân bố: qL/2 và qL²/12. Lực tập trung P cách đầu trái a (b = L − a): Pb²(3a + b)/L³ và Pab²/L².`,
+   `Giải K·d = F bằng khử Gauss cho ${cases.length} trường hợp: tĩnh tải trên toàn dầm và hoạt tải đặt riêng trên từng phần tử.`,
+   `Lực đầu phần tử = k·d + phản lực ngàm. Trong phần tử: M(x) = V₁·x − M₁ − q·x²/2 − ΣP(x − a); Q(x) = V₁ − q·x − ΣP.`,
+   `Biểu đồ bao: M<sub>max</sub> = M<sub>g</sub> + Σ max(M<sub>p,i</sub>; 0); M<sub>min</sub> = M<sub>g</sub> + Σ min(M<sub>p,i</sub>; 0). Tương tự cho Q.`].map(x=>`<li>${x}</li>`).join('');
+}
+function draw2(){
+  const s=$('sv2'),W=s.clientWidth,H=s.clientHeight,{seg,pts,Ltot,X,fix,lab,hog,g,p,Pd,Pl}=S;if(!W||!pts)return;
+  const l=56,r=W-30,sx=x=>l+(r-l)*x/Ltot,yb=72,top=yb+58,gh=(H-top-16)/2,fs=W<560?11:13;
+  const Qp=Math.max(...pts.map(q=>q.Qx),1e-9),Qn=Math.max(...pts.map(q=>-q.Qn),1e-9),kq=(gh-40)/(Qp+Qn),qy=top+20+Qp*kq;
+  const Mp=Math.max(...pts.map(q=>q.Mx),1e-9),Mn=Math.max(...pts.map(q=>-q.Mn),0),k2=(gh-44)/(Mp+Mn),my=top+gh+20+Mn*k2;
+  const pl=(f,y0,k)=>`${sx(0)},${y0} `+pts.map(q=>`${sx(q.x)},${y0-f(q)*k}`).join(' ')+` ${sx(Ltot)},${y0}`;
+  let sup='';X.forEach((x,j)=>{const P=sx(x);if(!fix[j].v)return;
+    if(fix[j].t){const d=j==0?-1:1;sup+=`<line x1="${P}" y1="${yb-18}" x2="${P}" y2="${yb+24}" stroke="var(--ink)" stroke-width="2"/>`;for(let k=0;k<5;k++)sup+=`<line x1="${P}" y1="${yb-14+k*9}" x2="${P+d*8}" y2="${yb-20+k*9}" stroke="var(--ink)"/>`;}
+    else sup+=`<path d="M${P},${yb+6}l-7,12h14z" fill="none" stroke="var(--ink)" stroke-width="1.5"/>`;
+    sup+=`<text x="${P}" y="${yb+36}" text-anchor="middle" font-weight="600">${lab[j]}</text>`;});
+  let ld='';seg.forEach((sg,e)=>{const m={};[...(Pd[e]||[]).map(o=>({...o,k:'G'})),...(Pl[e]||[]).map(o=>({...o,k:'P'}))].forEach(o=>{const key=o.a.toFixed(3);(m[key]=m[key]||{a:o.a,G:0,P:0})[o.k]+=o.P;});
+    Object.values(m).forEach(o=>{const P=sx(X[e]+o.a);ld+=`<line x1="${P}" y1="${yb-34}" x2="${P}" y2="${yb-4}" stroke="var(--load)" stroke-width="2" marker-end="url(#pa)"/><text x="${P}" y="${yb-40}" text-anchor="middle" font-size="${fs-1}" fill="var(--load)">${n(o.G,0)}+${n(o.P,0)}</text>`;});});
+  let lbQ='',lbM='';const anc=x=>x<l+30?'start':x>r-30?'end':'middle';
+  seg.forEach((sg,e)=>{const a=sg.p0,b=sg.p1;
+    if(Math.abs(a.Qx)>0.05)lbQ+=`<text x="${sx(a.x)+5}" y="${qy-a.Qx*kq-6}" font-size="${fs}">${n(a.Qx,1)}</text>`;
+    if(Math.abs(b.Qn)>0.05)lbQ+=`<text x="${sx(b.x)-5}" y="${qy-b.Qn*kq+15}" font-size="${fs}" text-anchor="end">${n(b.Qn,1)}</text>`;
+    if(sg.t=='sp'&&sg.Mmax.Mx>0.05){const m=sg.Mmax;lbM+=`<circle cx="${sx(m.x)}" cy="${my+m.Mx*k2}" r="3" fill="var(--mstroke)"/><text x="${sx(m.x)}" y="${my+m.Mx*k2+17}" font-size="${fs}" text-anchor="middle" font-weight="600">${n(m.Mx,1)}</text>`;}});
+  hog.forEach(o=>{const P=sx(o.x);lbM+=`<text x="${P}" y="${my+o.M*k2-8}" font-size="${fs}" text-anchor="${anc(P)}" font-weight="600">${n(o.M,1)}</text>`;});
+  s.innerHTML=`<defs><marker id="pa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0L10,5L0,10z" fill="var(--load)"/></marker></defs>
+  <text x="${l}" y="18" fill="var(--mute)" font-size="${fs}">g = ${n(g)}, p = ${n(p)} kN/m${Object.keys(Pd).length+Object.keys(Pl).length?(W<560?' · lực G+P (kN)':' · lực tập trung G+P (kN)'):''}</text>
+  <rect x="${l}" y="${yb}" width="${r-l}" height="6" fill="var(--ink)"/>${sup}${ld}
+  <polygon points="${pl(q=>q.Qx,qy,kq)}" fill="var(--qfill)" stroke="var(--acc)" stroke-width="1.5"/>
+  <polygon points="${pl(q=>q.Qn,qy,kq)}" fill="var(--qfill)" stroke="var(--acc)" stroke-width="1.5" opacity=".75"/>
+  <line x1="${l}" y1="${qy}" x2="${r}" y2="${qy}" stroke="var(--ink)"/><text x="4" y="${top+8}" font-weight="600">Q (kN)</text>${lbQ}
+  <polygon points="${pl(q=>-q.Mx,my,k2)}" fill="var(--mfill)" stroke="var(--mstroke)" stroke-width="1.5"/>
+  <polygon points="${pl(q=>-q.Mn,my,k2)}" fill="var(--mfill)" stroke="var(--mstroke)" stroke-width="1.5" opacity=".8"/>
+  <line x1="${l}" y1="${my}" x2="${r}" y2="${my}" stroke="var(--ink)"/><text x="4" y="${top+gh+12}" font-weight="600">M (kNm)</text>${lbM}`;
+}
+
+/* ---------- BƯỚC 3: cốt thép (tiết diện chữ nhật / chữ T, cốt đơn / cốt kép) ---------- */
+function pick(As,b,dw){
+  const bw=b-2*(25+dw);let best=null;
+  for(const d of [12,14,16,18,20,22,25])for(let k=2;k<=5;k++){const A=k*Math.PI*d*d/4,gap=(bw-k*d)/(k-1);
+    if(A>=As&&gap>=Math.max(25,d)&&(!best||A<best.A-1||(Math.abs(A-best.A)<1&&k<best.k)))best={k,d,A};}
+  return best;
+}
+const bs=o=>o?`${o.k}Φ${o.d}`:'—';
+function calc3(){
+  const a=v('a'),[Rb,Rbt]=CLS[$('cls').value],Rs=v('rs'),Rsc=Rs,dw=+$('dw').value,Rsw=170,{b,h,hs,seg,hog,fix}=S,h0=h-a,ap=a;
+  const T=$('tsec').checked,bsp=(v('bsp')>0?v('bsp'):S.ls)*1000,hf=hs;
+  const xiR=0.8/(1+Rs/700),aR=xiR*(1-xiR/2);
+  const design=c=>{
+    const M=Math.max(c.top?-c.M:c.M,0)*1e6,st=[],o={mode:'Chữ nhật',bf:b,As2:0};
+    const Sf=(!c.top&&T&&hf>0)?Math.min(c.L*1000/6,(bsp-b)/2,hf<0.1*h?6*hf:1e9):0,useT=Sf>0,bf=b+2*Math.max(Sf,0);
+    st.push(`${c.nm}: M = ${n(c.M)} kNm, ${c.top?'mô men âm, thớ trên chịu kéo. Cánh sàn nằm ở vùng kéo nên tính tiết diện chữ nhật b × h':'mô men dương, thớ dưới chịu kéo'}.`);
+    st.push(`h₀ = h − a = ${h} − ${a} = ${h0} mm; ξ<sub>R</sub> = 0,8/(1 + R<sub>s</sub>/700) = ${n(xiR,3)}; α<sub>R</sub> = ξ<sub>R</sub>(1 − 0,5ξ<sub>R</sub>) = ${n(aR,3)}`);
+    let am=0,flange=0,bw=b;
+    if(M<=0){o.mode='—';o.As=0;o.xi=0;st.push('Không có mô men dương: chỉ đặt thép theo hàm lượng tối thiểu.');}
+    else if(useT){
+      o.bf=bf;st.push(`Tiết diện chữ T: độ vươn cánh mỗi bên S<sub>f</sub> = min(L/6 = ${n(c.L*1000/6,0)}; (khoảng cách dầm − b)/2 = ${n((bsp-b)/2,0)}${hf<0.1*h?`; 6h'<sub>f</sub> = ${n(6*hf,0)}`:''}) = ${n(Sf,0)} mm → b'<sub>f</sub> = b + 2S<sub>f</sub> = ${n(bf,0)} mm, h'<sub>f</sub> = ${hf} mm`);
+      const Mf=Rb*bf*hf*(h0-0.5*hf);
+      if(M<=Mf){o.mode='Chữ T, trục qua cánh';bw=bf;am=M/(Rb*bf*h0*h0);
+        st.push(`M<sub>f</sub> = R<sub>b</sub>·b'<sub>f</sub>·h'<sub>f</sub>·(h₀ − 0,5h'<sub>f</sub>) = ${n(Mf/1e6)} kNm ≥ M → trục trung hòa qua cánh, tính như chữ nhật b'<sub>f</sub> × h`);
+        st.push(`α<sub>m</sub> = M/(R<sub>b</sub>·b'<sub>f</sub>·h₀²) = ${n(M/1e6)}·10⁶/(${n(Rb,1)}·${n(bf,0)}·${h0}²) = ${n(am,3)}`);
+        if(am<=aR){o.xi=1-Math.sqrt(1-2*am);o.As=o.xi*Rb*bf*h0/Rs;st.push(`α<sub>m</sub> ≤ α<sub>R</sub> → cốt đơn. ξ = 1 − √(1 − 2α<sub>m</sub>) = ${n(o.xi,3)}; A<sub>s</sub> = ξ·R<sub>b</sub>·b'<sub>f</sub>·h₀/R<sub>s</sub> = ${n(o.As,0)} mm²`);}
+      }else{o.mode='Chữ T, trục qua sườn';flange=Rb*(bf-b)*hf;am=(M-flange*(h0-0.5*hf))/(Rb*b*h0*h0);
+        st.push(`M<sub>f</sub> = ${n(Mf/1e6)} kNm < M → trục trung hòa qua sườn`);
+        st.push(`α<sub>m</sub> = [M − R<sub>b</sub>(b'<sub>f</sub> − b)h'<sub>f</sub>(h₀ − 0,5h'<sub>f</sub>)]/(R<sub>b</sub>·b·h₀²) = ${n(am,3)}`);
+        if(am<=aR){o.xi=1-Math.sqrt(1-2*am);o.As=(o.xi*Rb*b*h0+flange)/Rs;st.push(`α<sub>m</sub> ≤ α<sub>R</sub> → cốt đơn. ξ = ${n(o.xi,3)}; A<sub>s</sub> = [ξ·R<sub>b</sub>·b·h₀ + R<sub>b</sub>(b'<sub>f</sub> − b)h'<sub>f</sub>]/R<sub>s</sub> = ${n(o.As,0)} mm²`);}
+      }
+    }else{am=M/(Rb*b*h0*h0);st.push(`α<sub>m</sub> = M/(R<sub>b</sub>·b·h₀²) = ${n(M/1e6)}·10⁶/(${n(Rb,1)}·${b}·${h0}²) = ${n(am,3)}`);
+      if(am<=aR){o.xi=1-Math.sqrt(1-2*am);o.As=o.xi*Rb*b*h0/Rs;st.push(`α<sub>m</sub> ≤ α<sub>R</sub> → cốt đơn. ξ = 1 − √(1 − 2α<sub>m</sub>) = ${n(o.xi,3)}; A<sub>s</sub> = ξ·R<sub>b</sub>·b·h₀/R<sub>s</sub> = ${n(o.As,0)} mm²`);}
+    }
+    o.am=am;
+    if(o.As===undefined){ // α_m > α_R: cốt kép
+      o.mode=useT?'Chữ T, cốt kép':'Cốt kép';const Mfl=flange*(h0-0.5*hf);
+      o.As2=(M-aR*Rb*bw*h0*h0-Mfl)/(Rsc*(h0-ap));o.xi=xiR;o.As=(xiR*Rb*bw*h0+flange+Rsc*o.As2)/Rs;
+      st.push(`α<sub>m</sub> = ${n(am,3)} > α<sub>R</sub> = ${n(aR,3)} → bê tông vùng nén không đủ chịu, đặt thêm thép chịu nén A'<sub>s</sub> (cốt kép). Lấy ξ = ξ<sub>R</sub>, a' = ${ap} mm, R<sub>sc</sub> = ${Rsc} MPa`);
+      st.push(`A'<sub>s</sub> = [M − α<sub>R</sub>·R<sub>b</sub>·${bw==b?'b':"b'<sub>f</sub>"}·h₀²${flange?" − R<sub>b</sub>(b'<sub>f</sub> − b)h'<sub>f</sub>(h₀ − 0,5h'<sub>f</sub>)":''}]/[R<sub>sc</sub>(h₀ − a')] = ${n(o.As2,0)} mm²`);
+      st.push(`A<sub>s</sub> = [ξ<sub>R</sub>·R<sub>b</sub>·${bw==b?'b':"b'<sub>f</sub>"}·h₀${flange?" + R<sub>b</sub>(b'<sub>f</sub> − b)h'<sub>f</sub>":''} + R<sub>sc</sub>·A'<sub>s</sub>]/R<sub>s</sub> = ${n(o.As,0)} mm²`);
+    }
+    o.Amin=0.001*b*h0;o.Areq=Math.max(o.As,o.Amin);
+    o.bar=pick(o.Areq,b,dw);o.barC=o.As2>0?pick(Math.max(o.As2,226),b,dw):null;
+    o.ok=!!o.bar&&(!(o.As2>0)||!!o.barC);o.mu=o.bar?o.bar.A/(b*h0)*100:NaN;
+    st.push(o.bar?`A<sub>s</sub> yêu cầu = max(A<sub>s</sub>; μ<sub>min</sub>·b·h₀ = ${n(o.Amin,0)}) = ${n(o.Areq,0)} mm² → chọn ${bs(o.bar)} (${n(o.bar.A,0)} mm²) ở ${c.top?'thớ trên':'thớ dưới'}, μ = ${n(o.mu,2)}% ≥ 0,1%`
+      :'Không xếp đủ thép chịu kéo trong một lớp (2–5 thanh Φ12–Φ25): cần tăng tiết diện hoặc cấp bê tông.');
+    if(o.As2>0)st.push(o.barC?`Thép chịu nén: chọn ${bs(o.barC)} (${n(o.barC.A,0)} mm²) đặt ở ${c.top?'thớ dưới':'thớ trên'}`:'Không xếp đủ thép chịu nén trong một lớp: cần tăng tiết diện.');
+    o.st=st;return o;
+  };
+  const secs=[],hogAt=j=>hog.find(o=>o.j==j),pushSup=j=>{const o=hogAt(j);if(o&&!secs.some(z=>z.top&&z.j==j))secs.push({id:'G'+o.lab,nm:'Gối '+o.lab,M:o.M,top:true,j});};
+  seg.forEach((s,e)=>{pushSup(e);if(s.t=='sp')secs.push({id:'N'+(s.i+1),nm:s.nm,M:Math.max(s.Mmax.Mx,0),top:false,e,i:s.i,L:s.L});pushSup(e+1);});
+  secs.forEach(c=>Object.assign(c,design(c)));
+  const fail=secs.filter(c=>!c.ok).length,dbl=secs.filter(c=>c.As2>0).length,nT=secs.filter(c=>c.mode.startsWith('Chữ T')).length;
+  const Asw=2*Math.PI*dw*dw/4,fl=x=>Math.max(50,Math.floor(x/50)*50);
+  const st=seg.map(s=>{const Q=s.Q*1e3,Qmax=0.3*Rb*b*h0,Qmin=0.5*Rbt*b*h0;let s1,s2=fl(Math.min(0.75*h0,500)),how,qsw=0;
+    if(Q<=Qmin){s1=fl(Math.min(h0/2,300));how='Cấu tạo';}
+    else{qsw=Math.max((Q-0.75*Rbt*b*h0)/(1.5*h0),0.25*Rbt*b);s1=fl(Math.min(Rsw*Asw/qsw,Rbt*b*h0*h0/Q,h0/2,300));how='Tính toán';}
+    if(s.t!='sp')s2=s1;
+    return {nm:s.nm,t:s.t,Q:s.Q,s1,s2:Math.max(s1,s2),how,ok:Q<=Qmax,qsw};});
+  Object.assign(S,{a,Rb,Rbt,Rs,Rsc,dw,h0,xiR,aR,secs,st,fail,T,bsp});
+  $('r3').innerHTML=(fail?`<p class="msg">${fail} tiết diện không xếp đủ thép trong một lớp. Hãy tăng b, h hoặc cấp bê tông.</p>`:'')+
+   (st.some(x=>!x.ok)?`<p class="msg">Có đoạn Q vượt 0,3R<sub>b</sub>bh₀: bê tông giữa các vết nứt nghiêng không đủ chịu nén, cần tăng tiết diện.</p>`:'')+
+   `<div class="res">${card('h₀ = h − a',n(h0,0),'mm')}${card('α<sub>R</sub>',n(aR,3),'ξ<sub>R</sub> = '+n(xiR,3))}${card('Tiết diện tính',secs.length,fail?fail+' không đạt':'đều đạt',fail)}${card('Chữ T / cốt kép',nT+' / '+dbl,'số tiết diện')}</div>`;
+  $('t3').innerHTML=`<thead><tr><th>Tiết diện</th><th>M (kNm)</th><th class="l">Cách tính</th><th>α<sub>m</sub></th><th>A<sub>s</sub> cần (mm²)</th><th>Chọn</th><th>A<sub>s,chọn</sub></th><th>A'<sub>s</sub> cần</th><th>Thép nén</th><th>μ (%)</th></tr></thead><tbody>`+
+   secs.map(c=>`<tr><td>${c.nm}</td><td>${n(c.M)}</td><td class="tag">${c.mode}${c.mode.startsWith('Chữ T')?` (b'<sub>f</sub> = ${n(c.bf,0)})`:''}</td><td class="${c.As2>0?'bad':''}">${n(c.am,3)}</td><td>${n(c.Areq,0)}</td><td class="${c.bar?'':'bad'}">${c.bar?bs(c.bar):'không đạt'}</td><td>${c.bar?n(c.bar.A,0):'—'}</td><td>${c.As2>0?n(c.As2,0):'—'}</td><td class="${c.As2>0&&!c.barC?'bad':''}">${c.As2>0?(c.barC?bs(c.barC):'không đạt'):'—'}</td><td>${c.bar?n(c.mu,2):'—'}</td></tr>`).join('')+`</tbody>`;
+  $('t3w').innerHTML=`<thead><tr><th>Đoạn dầm</th><th>|Q|max (kN)</th><th>Cách bố trí</th><th>Đoạn gần gối</th><th>Đoạn giữa nhịp</th></tr></thead><tbody>`+
+   st.map(x=>`<tr><td>${x.nm}</td><td>${n(x.Q)}</td><td>${x.how}</td><td>Φ${dw} a${x.s1}</td><td>${x.t=='sp'?`Φ${dw} a${x.s2}`:'—'}</td></tr>`).join('')+`</tbody>`;
+  const cur=$('ssel').value,big=secs.reduce((x,c)=>Math.abs(c.M)>Math.abs(x.M)?c:x,secs[0]);
+  $('ssel').innerHTML=secs.map(c=>`<option value="${c.id}">${c.nm} (M = ${n(c.M,1)} kNm)</option>`).join('');
+  $('ssel').value=secs.some(c=>c.id==cur)?cur:big.id;showSteps();
+}
+function showSteps(){const c=S.secs.find(z=>z.id==$('ssel').value)||S.secs[0];
+  $('k3').innerHTML=c.st.map(x=>`<li>${x}</li>`).join('')+
+   `<li>Cốt đai: Q ≤ Q<sub>b</sub> + Q<sub>sw</sub> với c = 2h₀: Q<sub>b</sub> = 0,75R<sub>bt</sub>bh₀, Q<sub>sw</sub> = 1,5q<sub>sw</sub>h₀; s ≤ R<sub>sw</sub>A<sub>sw</sub>/q<sub>sw</sub>, s ≤ R<sub>bt</sub>bh₀²/Q, gần gối s ≤ h₀/2 và 300 mm.</li>`;}
+$('ssel').addEventListener('change',showSteps);
+
+/* ---------- BƯỚC 4: mô hình hình học chung cho web và DXF ---------- */
+let MODEL=[];
+function build(){
+  const {b,h,hs,seg,nn,fix,lab,secs,st,dw,a}=S,M=[],c=25+dw,X=S.X.map(x=>x*1000),LT=X[nn-1];
+  const Ln=(x1,y1,x2,y2,ly,g='E')=>M.push({t:'L',a:[x1,y1,x2,y2],ly,g}),Ci=(x,y,r,ly,g='E')=>M.push({t:'C',a:[x,y,r],ly,g}),
+        Tx=(x,y,ht,s,ly='CHU',g='E',web=1)=>M.push({t:'T',a:[x,y,ht,s],ly,g,web});
+  const bars=[];let mk=1;const add=(d,len,k,desc)=>{const o={mk:mk++,d,len:Math.round(len/10)*10,k,desc};o.kg=o.k*o.len/1000*0.00617*d*d;bars.push(o);return o;};
+  const cx=x=>Math.min(Math.max(x,350),LT-350),D=14,dfl={k:2,d:14},lc=t=>t[0].toLowerCase()+t.slice(1);
+  // bê tông, mép dưới sàn, cột
+  Ln(0,0,LT,0,'BETONG');Ln(0,h,LT,h,'BETONG');Ln(0,0,0,h,'BETONG');Ln(LT,0,LT,h,'BETONG');Ln(0,h-hs,LT,h-hs,'BETONG');
+  X.forEach((x,j)=>{if(!fix[j].v)return;Ln(x-150,0,x-150,-350,'BETONG');Ln(x+150,0,x+150,-350,'BETONG');
+    if(fix[j].t){Ln(x-150,h,x-150,h+350,'BETONG');Ln(x+150,h,x+150,h+350,'BETONG');}
+    Ci(x,-900,180,'KICHTHUOC');Tx(x,-900,140,lab[j]);});
+  // thép cấu tạo trên chạy suốt 2Φ12
+  const tc=add(12,LT-50+300,2,'Thép cấu tạo trên, chạy suốt');
+  Ln(25,h-a,LT-25,h-a,'THEP');Ln(25,h-a,25,h-a-150,'THEP');Ln(LT-25,h-a,LT-25,h-a-150,'THEP');
+  const e1=seg.findIndex(q=>q.t=='sp');Tx((X[e1]+X[e1+1])/2,h+120,110,`(${tc.mk}) 2%%c12`);
+  // thép dưới nhịp
+  secs.filter(z=>!z.top).forEach(z=>{const e=z.e,bb=z.bar||dfl,an=Math.max(15*bb.d,200),x1=Math.max(25,X[e]-an),x2=Math.min(LT-25,X[e+1]+an),y=a+(z.i%2?D:0);
+    const o=add(bb.d,x2-x1,bb.k,`Thép dưới ${lc(z.nm)}`);z.mk=o.mk;Ln(x1,y,x2,y,'THEP');Tx((X[e]+X[e+1])/2,-200,110,`(${o.mk}) ${bb.k}%%c${bb.d}`);
+    if(z.barC){const L=z.L*1000,u1=X[e]+0.15*L,u2=X[e+1]-0.15*L,yc=h-a-30,oc=add(z.barC.d,u2-u1,z.barC.k,`Thép trên ${lc(z.nm)} (chịu nén)`);
+      Ln(u1,yc,u2,yc,'THEP');Tx((X[e]+X[e+1])/2,h+260,110,`(${oc.mk}) ${z.barC.k}%%c${z.barC.d}`);}});
+  // thép dưới công xôn (cấu tạo)
+  seg.forEach((s,e)=>{if(s.t=='sp')return;const x1=s.t=='cl'?25:X[e]-300,x2=s.t=='cl'?X[e+1]+300:LT-25;
+    const o=add(12,x2-x1,2,`Thép dưới ${lc(s.nm)} (cấu tạo)`);Ln(x1,a+2*D,x2,a+2*D,'THEP');Tx((X[e]+X[e+1])/2,-200,110,`(${o.mk}) 2%%c12`);});
+  // thép trên gối (chịu mô men âm)
+  secs.filter(z=>z.top).forEach(z=>{const j=z.j,bb=z.bar||dfl,sl=j>0?seg[j-1]:null,sr=j<nn-1?seg[j]:null;
+    const x1=!sl?25:sl.t=='sp'?X[j]-0.3*sl.L*1000:25,x2=!sr?LT-25:sr.t=='sp'?X[j]+0.3*sr.L*1000:LT-25,y=h-a-16;
+    const o=add(bb.d,x2-x1,bb.k,`Thép trên gối ${lab[j]}`);z.mk=o.mk;Ln(x1,y,x2,y,'THEP');Tx(cx(X[j]),h+120,110,`(${o.mk}) ${bb.k}%%c${bb.d}`);
+    if(z.barC){const u1=Math.max(25,X[j]-(sl?0.25*sl.L*1000:0)),u2=Math.min(LT-25,X[j]+(sr?0.25*sr.L*1000:0)),yc=a+28,oc=add(z.barC.d,u2-u1,z.barC.k,`Thép dưới gối ${lab[j]} (chịu nén)`);
+      Ln(u1,yc,u2,yc,'THEP');Tx(cx(X[j]),-300,110,`(${oc.mk}) ${z.barC.k}%%c${z.barC.d}`);}});
+  // cốt đai
+  const wl=2*(b-2*c)+2*(h-2*c)+2*10*dw;
+  st.forEach((w,e)=>{const x0=X[e]+(fix[e].v?150:50),x1=X[e+1]-(fix[e+1].v?150:50);let cnt=0;
+    const put=(from,to,s)=>{for(let x=from;x<=to+1;x+=s){Ln(x,c,x,h-c,'THEP_DAI');cnt++;}};
+    if(w.t=='sp'){const q=(x1-x0)/4;put(x0+50,x0+q,w.s1);put(x0+q+w.s2,x1-q-w.s2/2,w.s2);put(x1-q,x1-50,w.s1);}else put(x0+50,x1-50,w.s1);
+    const o=add(dw,wl,cnt,`Cốt đai ${lc(w.nm)} (${w.t=='sp'?`a${w.s1}/a${w.s2}`:`a${w.s1}`})`);
+    Tx((X[e]+X[e+1])/2,h/2,90,`(${o.mk}) %%c${dw} ${w.t=='sp'?`a${w.s1}/a${w.s2}`:`a${w.s1}`}`,'CHU','E',0);});
+  // kích thước
+  Ln(0,-550,LT,-550,'KICHTHUOC');X.forEach(x=>Ln(x,-500,x,-600,'KICHTHUOC'));
+  seg.forEach((s,e)=>Tx((X[e]+X[e+1])/2,-430,110,String(Math.round(s.L*1000))));
+  // mặt cắt ngang (có phần sàn hai bên)
+  secs.forEach((z,k)=>{const g='S'+k,sf=300,ox=k*Math.max(1400,b+1100),oy=-3000,bb=z.bar||dfl;
+    Ln(ox-sf,oy+h,ox+b+sf,oy+h,'BETONG',g);Ln(ox-sf,oy+h-hs,ox,oy+h-hs,'BETONG',g);Ln(ox+b,oy+h-hs,ox+b+sf,oy+h-hs,'BETONG',g);
+    Ln(ox-sf,oy+h-hs,ox-sf,oy+h,'BETONG',g);Ln(ox+b+sf,oy+h-hs,ox+b+sf,oy+h,'BETONG',g);
+    Ln(ox,oy,ox+b,oy,'BETONG',g);Ln(ox,oy,ox,oy+h-hs,'BETONG',g);Ln(ox+b,oy,ox+b,oy+h-hs,'BETONG',g);
+    const e0=c-dw/2;Ln(ox+e0,oy+e0,ox+b-e0,oy+e0,'THEP_DAI',g);Ln(ox+b-e0,oy+e0,ox+b-e0,oy+h-e0,'THEP_DAI',g);Ln(ox+b-e0,oy+h-e0,ox+e0,oy+h-e0,'THEP_DAI',g);Ln(ox+e0,oy+h-e0,ox+e0,oy+e0,'THEP_DAI',g);
+    const row=(r,y)=>{const x0=ox+c+r.d/2,x1=ox+b-c-r.d/2;for(let i=0;i<r.k;i++)Ci(r.k>1?x0+(x1-x0)*i/(r.k-1):ox+b/2,y,r.d/2,'THEP',g);};
+    const sp=z.top?(secs.find(q=>!q.top&&q.e==z.j-1)||secs.find(q=>!q.top&&q.e==z.j))?.bar:null;
+    if(z.top){row(bb,oy+h-c-bb.d/2);row({k:2,d:12},oy+h-c-bb.d-25-6);const bot=z.barC||sp||{k:2,d:12};row(bot,oy+c+bot.d/2);}
+    else{row(bb,oy+c+bb.d/2);const tp=z.barC||{k:2,d:12};row(tp,oy+h-c-tp.d/2);}
+    Tx(ox+b/2,oy-150,80,`${z.id}-${z.id}`,'CHU',g);Tx(ox+b/2,oy-270,60,`${b}x${h}`,'CHU',g);});
+  Tx(0,h+600,180,'MAT CAT DOC DAM LIEN TUC');Tx(0,-2300,140,'CAC MAT CAT NGANG','CHU','E',0);
+  MODEL=M;S.bars=bars;
+}
+function calc4(){
+  build();const {bars,b,h,hs,Ltot}=S,tot=bars.reduce((s,o)=>s+o.kg,0),hw=Math.max(h-hs,0)/1000,Vb=b/1000*hw*Ltot,Af=(b/1000+2*hw)*Ltot;
+  const uS=Math.max(0,v('uS')),uC=Math.max(0,v('uC')),uF=Math.max(0,v('uF')),cS=tot*uS,cC=Vb*uC,cF=Af*uF,cT=cS+cC+cF;
+  Object.assign(S,{tot,Vb,Af,uS,uC,uF,cS,cC,cF,cT});
+  const tr=x=>n(x/1e6,2);
+  $('r4').innerHTML=`<div class="res">${card('Khối lượng thép',n(tot,1),'kg')}${card('Bê tông dầm (dưới sàn)',n(Vb,3),'m³')}${card('Hàm lượng thép',n(tot/Vb,0),'kg/m³')}${card('Chi phí vật liệu',tr(cT),'triệu đồng, '+tr(cT/Ltot)+' tr/m dài')}</div>`;
+  $('t5').innerHTML=`<thead><tr><th>Vật liệu</th><th class="l">Cách tính khối lượng</th><th>Khối lượng</th><th>Đơn giá (đ)</th><th>Thành tiền (đ)</th><th>Tỷ lệ</th></tr></thead><tbody>
+  <tr><td>Cốt thép</td><td class="l">Tổng bảng thống kê cốt thép</td><td>${n(tot,1)} kg</td><td>${n(uS,0)}</td><td>${n(cS,0)}</td><td>${n(cT?cS/cT*100:0,1)}%</td></tr>
+  <tr><td>Bê tông</td><td class="l">b·(h − h<sub>s</sub>)·L = ${n(b/1000,2)}·${n(hw,2)}·${n(Ltot,2)}</td><td>${n(Vb,3)} m³</td><td>${n(uC,0)}</td><td>${n(cC,0)}</td><td>${n(cT?cC/cT*100:0,1)}%</td></tr>
+  <tr><td>Ván khuôn</td><td class="l">(b + 2(h − h<sub>s</sub>))·L = (${n(b/1000,2)} + 2·${n(hw,2)})·${n(Ltot,2)}</td><td>${n(Af,2)} m²</td><td>${n(uF,0)}</td><td>${n(cF,0)}</td><td>${n(cT?cF/cT*100:0,1)}%</td></tr></tbody>
+  <tfoot><tr><td colspan="4">Tổng chi phí vật liệu (${n(cT/Ltot,0)} đ/m dài dầm)</td><td>${n(cT,0)}</td><td>100%</td></tr></tfoot>`;
+  $('t4').innerHTML=`<thead><tr><th>Số hiệu</th><th class="l">Mô tả</th><th>Φ (mm)</th><th>Dài 1 thanh (mm)</th><th>Số lượng</th><th>Tổng dài (m)</th><th>Nặng (kg)</th></tr></thead><tbody>`+
+   bars.map(o=>`<tr><td>${o.mk}</td><td class="l">${esc(o.desc)}</td><td>${o.d}</td><td>${o.len}</td><td>${o.k}</td><td>${n(o.k*o.len/1000,2)}</td><td>${n(o.kg,2)}</td></tr>`).join('')+
+   `</tbody><tfoot><tr><td colspan="6">Tổng cộng</td><td>${n(tot,2)}</td></tr></tfoot>`;
+}
+function secSVG(k){
+  const pr=MODEL.filter(p=>p.g=='S'+k&&p.t!='T');if(!pr.length)return'';
+  let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;pr.forEach(p=>{const a=p.a;const xs=p.t=='L'?[a[0],a[2]]:[a[0]-a[2],a[0]+a[2]],ys=p.t=='L'?[a[1],a[3]]:[a[1]-a[2],a[1]+a[2]];
+    x0=Math.min(x0,...xs);x1=Math.max(x1,...xs);y0=Math.min(y0,...ys);y1=Math.max(y1,...ys);});
+  const pad=40;return `<svg viewBox="${x0-pad} ${-y1-pad} ${x1-x0+2*pad} ${y1-y0+2*pad}" preserveAspectRatio="xMidYMid meet">`+pr.map(p=>{const a=p.a,col=p.ly=='BETONG'?'var(--ink)':p.ly=='THEP_DAI'?'var(--acc)':'var(--steel)';
+    return p.t=='L'?`<line x1="${a[0]}" y1="${-a[1]}" x2="${a[2]}" y2="${-a[3]}" stroke="${col}" stroke-width="${p.ly=='BETONG'?6:4}"/>`:`<circle cx="${a[0]}" cy="${-a[1]}" r="${a[2]}" fill="${col}"/>`;}).join('')+`</svg>`;
+}
+function drawSecs(id){
+  $(id).innerHTML=S.secs.map((z,k)=>`<div class="sec">${secSVG(k)}<b>${z.id}-${z.id}</b><small>${z.bar?bs(z.bar)+(z.top?' trên':' dưới'):'không đạt'}${z.barC?' + '+bs(z.barC)+' nén':''}</small><small>${z.mode}</small></div>`).join('');
+}
+function draw4(){
+  const s=$('sv4'),W=s.clientWidth,H=s.clientHeight;if(!W||!MODEL.length)return;
+  const {h}=S,LT=S.Ltot*1000,sh=(W-70)/LT,sv=Math.min(130/h,(H-150)/(h+1000)),ox=35,oy=60+(h+320)*sv;
+  const X=x=>ox+x*sh,Y=y=>oy-y*sv,col={BETONG:'var(--ink)',THEP:'var(--steel)',THEP_DAI:'var(--acc)',KICHTHUOC:'var(--mute)',CHU:'var(--ink)'};
+  s.innerHTML=MODEL.filter(p=>p.g=='E').map(p=>{const a=p.a;
+    if(p.t=='L')return `<line x1="${X(a[0])}" y1="${Y(a[1])}" x2="${X(a[2])}" y2="${Y(a[3])}" stroke="${col[p.ly]}" stroke-width="${p.ly=='THEP'?2.2:p.ly=='THEP_DAI'?0.8:1.4}"/>`;
+    if(p.t=='C')return `<circle cx="${X(a[0])}" cy="${Y(a[1])}" r="11" fill="var(--bg)" stroke="${col[p.ly]}"/>`;
+    if(!p.web)return '';
+    const big=a[3].startsWith('MAT');return `<text x="${X(a[0])}" y="${Y(a[1])+4}" text-anchor="${big?'start':'middle'}" ${big?'font-weight="600"':''} fill="${p.ly=='CHU'&&/\(\d+\)/.test(a[3])?'var(--steel)':'var(--ink)'}">${esc(big?'Mặt cắt dọc dầm':a[3].replace(/%%c/g,'Φ'))}</text>`;}).join('');
+}
+
+/* ---------- ĐÓNG GÓI FILE: ZIP không nén (dùng cho .xlsx) ---------- */
+const CRC=(()=>{const t=new Uint32Array(256);for(let k=0;k<256;k++){let c=k;for(let j=0;j<8;j++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[k]=c>>>0;}return t;})();
+const crc32=u=>{let c=0xFFFFFFFF;for(let i=0;i<u.length;i++)c=CRC[(c^u[i])&255]^(c>>>8);return (c^0xFFFFFFFF)>>>0;};
+function zip(files){
+  const te=new TextEncoder(),parts=[],cen=[];let off=0;
+  files.forEach(f=>{const nm=te.encode(f.name),d=typeof f.data=='string'?te.encode(f.data):f.data,crc=crc32(d);
+    const h=new DataView(new ArrayBuffer(30));h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(6,0x0800,true);h.setUint16(12,0x21,true);
+    h.setUint32(14,crc,true);h.setUint32(18,d.length,true);h.setUint32(22,d.length,true);h.setUint16(26,nm.length,true);parts.push(new Uint8Array(h.buffer),nm,d);
+    const cd=new DataView(new ArrayBuffer(46));cd.setUint32(0,0x02014b50,true);cd.setUint16(4,20,true);cd.setUint16(6,20,true);cd.setUint16(8,0x0800,true);cd.setUint16(14,0x21,true);
+    cd.setUint32(16,crc,true);cd.setUint32(20,d.length,true);cd.setUint32(24,d.length,true);cd.setUint16(28,nm.length,true);cd.setUint32(42,off,true);cen.push(new Uint8Array(cd.buffer),nm);
+    off+=30+nm.length+d.length;});
+  const cs=cen.reduce((s,u)=>s+u.length,0),e=new DataView(new ArrayBuffer(22));
+  e.setUint32(0,0x06054b50,true);e.setUint16(8,files.length,true);e.setUint16(10,files.length,true);e.setUint32(12,cs,true);e.setUint32(16,off,true);
+  return new Blob([...parts,...cen,new Uint8Array(e.buffer)]);
+}
+/* File .xlsx là một file zip chứa các file XML mô tả bảng tính */
+function makeXlsx(sheets){
+  const x=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  const col=i=>{let s='';i++;while(i){const m=(i-1)%26;s=String.fromCharCode(65+m)+s;i=Math.floor((i-1)/26);}return s;};
+  const H='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>',NS='http://schemas.openxmlformats.org';
+  const files=[{name:'[Content_Types].xml',data:`${H}<Types xmlns="${NS}/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>${sheets.map((_,k)=>`<Override PartName="/xl/worksheets/sheet${k+1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join('')}</Types>`},
+    {name:'_rels/.rels',data:`${H}<Relationships xmlns="${NS}/package/2006/relationships"><Relationship Id="rId1" Type="${NS}/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>`},
+    {name:'xl/workbook.xml',data:`${H}<workbook xmlns="${NS}/spreadsheetml/2006/main" xmlns:r="${NS}/officeDocument/2006/relationships"><sheets>${sheets.map((s,k)=>`<sheet name="${x(s.name)}" sheetId="${k+1}" r:id="rId${k+1}"/>`).join('')}</sheets></workbook>`},
+    {name:'xl/_rels/workbook.xml.rels',data:`${H}<Relationships xmlns="${NS}/package/2006/relationships">${sheets.map((_,k)=>`<Relationship Id="rId${k+1}" Type="${NS}/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${k+1}.xml"/>`).join('')}<Relationship Id="rId${sheets.length+1}" Type="${NS}/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`},
+    {name:'xl/styles.xml',data:`${H}<styleSheet xmlns="${NS}/spreadsheetml/2006/main"><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="2"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`}];
+  sheets.forEach((sh,k)=>{const w=[];sh.rows.forEach(r=>r.length>1&&r.forEach((c,i)=>{w[i]=Math.max(w[i]||8,Math.min(50,String(c).length+2));}));
+    const rows=sh.rows.map((r,ri)=>`<row r="${ri+1}">`+r.map((c,ci)=>{if(c===''||c==null)return '';const ref=col(ci)+(ri+1),st=(sh.head||[0]).includes(ri)?' s="1"':'';
+      return typeof c=='number'&&isFinite(c)?`<c r="${ref}"${st}><v>${c}</v></c>`:`<c r="${ref}"${st} t="inlineStr"><is><t xml:space="preserve">${x(c)}</t></is></c>`;}).join('')+'</row>').join('');
+    let cols='';w.forEach((v,i)=>{cols+=`<col min="${i+1}" max="${i+1}" width="${v}" customWidth="1"/>`;});
+    files.push({name:`xl/worksheets/sheet${k+1}.xml`,data:`${H}<worksheet xmlns="${NS}/spreadsheetml/2006/main">${cols?'<cols>'+cols+'</cols>':''}<sheetData>${rows}</sheetData></worksheet>`});});
+  return zip(files);
+}
+
+/* ---------- XUẤT FILE ---------- */
+let DL=null;if(window.claude?.use)window.claude.use('downloads').then(d=>DL=d).catch(()=>{});
+const msg=t=>{$('xmsg').textContent=t;};
+async function save(name,data,out=msg){
+  try{
+    if(DL){let fn=name,dt=data;
+      if(name.endsWith('.dxf')){dt=zip([{name,data}]);fn=name.replace('.dxf','.zip');}
+      await DL.save({filename:fn,data:dt});out(`Đã lưu ${fn}.`);return;}
+    const blob=data instanceof Blob?data:new Blob([data]),u=URL.createObjectURL(blob),el=document.createElement('a');
+    el.href=u;el.download=name;document.body.appendChild(el);el.click();el.remove();setTimeout(()=>URL.revokeObjectURL(u),3000);out(`Đã tải ${name}.`);
+  }catch(e){out(e&&e.code==='declined'?'Đã huỷ lưu file.':'Không lưu được file ở chế độ xem này. Hãy mở trang bằng trình duyệt (file HTML hoặc GitHub Pages).');}
+}
+function dxf(){
+  const enc=s=>String(s).replace(/[^\x20-\x7e]/g,ch=>'\\U+'+ch.codePointAt(0).toString(16).toUpperCase().padStart(4,'0'));
+  const LY=[['BETONG',7],['THEP',1],['THEP_DAI',3],['KICHTHUOC',8],['CHU',2]],o=[],w=(c,v)=>o.push(c,v);
+  w(0,'SECTION');w(2,'HEADER');w(9,'$ACADVER');w(1,'AC1009');w(0,'ENDSEC');
+  w(0,'SECTION');w(2,'TABLES');w(0,'TABLE');w(2,'LTYPE');w(70,1);w(0,'LTYPE');w(2,'CONTINUOUS');w(70,0);w(3,'Solid line');w(72,65);w(73,0);w(40,'0.0');w(0,'ENDTAB');
+  w(0,'TABLE');w(2,'LAYER');w(70,LY.length);LY.forEach(([nm,c])=>{w(0,'LAYER');w(2,nm);w(70,0);w(62,c);w(6,'CONTINUOUS');});w(0,'ENDTAB');w(0,'ENDSEC');
+  w(0,'SECTION');w(2,'ENTITIES');
+  const f=x=>(+x).toFixed(2);
+  MODEL.forEach(p=>{const a=p.a;
+    if(p.t=='L'){w(0,'LINE');w(8,p.ly);w(10,f(a[0]));w(20,f(a[1]));w(30,'0.0');w(11,f(a[2]));w(21,f(a[3]));w(31,'0.0');}
+    else if(p.t=='C'){w(0,'CIRCLE');w(8,p.ly);w(10,f(a[0]));w(20,f(a[1]));w(30,'0.0');w(40,f(a[2]));}
+    else{w(0,'TEXT');w(8,p.ly);w(10,f(a[0]));w(20,f(a[1]));w(30,'0.0');w(40,f(a[2]));w(1,enc(a[3]));w(72,1);w(73,2);w(11,f(a[0]));w(21,f(a[1]));w(31,'0.0');}});
+  w(0,'ENDSEC');w(0,'EOF');return o.join('\r\n')+'\r\n';
+}
+function xlsx(){
+  const r2=x=>+(+x).toFixed(2),r3=x=>+(+x).toFixed(3),{seg,fix,lab,nn}=S;
+  const supTxt=j=>fix[j].t?'Ngàm':'Khớp';
+  const sheets=[
+   {name:'Thong tin chung',head:[0,2],rows:[['THIẾT KẾ DẦM LIÊN TỤC BTCT – SỐ LIỆU ĐẦU VÀO'],[],['Hạng mục','Giá trị','Đơn vị'],
+    ['Bề rộng dầm b',S.b,'mm'],['Chiều cao dầm h',S.h,'mm'],['Chiều dày sàn hs',S.hs,'mm'],
+    ['Khoảng cách a (tâm thép đến mép)',S.a,'mm'],['Chiều cao làm việc h0',S.h0,'mm'],
+    ['Số nhịp',S.ns,''],['Chiều dài các nhịp',S.L.join('; '),'m'],['Công xôn trái / phải',`${S.cl} / ${S.cr}`,'m'],['Tổng chiều dài dầm',r2(S.Ltot),'m'],
+    ['Gối đầu trái',S.cl?'Đỡ công xôn (khớp)':supTxt(0),''],['Gối đầu phải',S.cr?'Đỡ công xôn (khớp)':supTxt(nn-1),''],
+    ['Bề rộng sàn truyền tải ls',S.ls,'m'],['Công năng',$('use').selectedOptions[0].text,''],
+    ['Hoạt tải tiêu chuẩn',S.ptc,'kN/m²'],['Hệ số độ tin cậy hoạt tải',S.np,''],
+    ['Tường xây trên dầm: cao / dày',`${S.ht} / ${S.tt}`,'m / mm'],[],
+    ['Cấp bê tông',$('cls').value,''],['Rb',S.Rb,'MPa'],['Rbt',S.Rbt,'MPa'],
+    ['Thép dọc',$('rs').selectedOptions[0].text,''],['Rs = Rsc',S.Rs,'MPa'],
+    ['Cốt đai','CB240-T, Φ'+S.dw+', 2 nhánh',''],['Rsw',170,'MPa'],
+    ['ξR',+S.xiR.toFixed(4),''],['αR',+S.aR.toFixed(4),''],
+    ['Tính tiết diện chữ T cho mô men dương',S.T?'Có':'Không',''],['Khoảng cách tim các dầm song song',r2(S.bsp/1000),'m'],[],
+    ['Tiêu chuẩn','TCVN 5574:2018 (kết cấu BTCT); tham khảo TCVN 2737:2023 (tải trọng)',''],
+    ['Sinh viên','Đỗ Trường Giang – MSV 222533100','']]},
+   {name:'Tai trong',head:[0,7,13],rows:[['Thành phần','kN/m'],['Sàn truyền vào',r3(S.gsl)],['Bản thân dầm',r3(S.gd)],['Tường xây',r3(S.gt)],['Tĩnh tải g',r3(S.g)],['Hoạt tải p',r3(S.p)],[],
+    ['Lớp sàn','Dày (mm)','γ (kN/m³)','n','gtt (kN/m²)'],...LAY.map(r=>[r.n,r.t,r.g,r.f,r3(r.v)]),[],
+    ['Lực tập trung','Nhịp','a (m)','G tĩnh tải (kN)','P hoạt tải (kN)'],...PL.map((q,i)=>['P'+(i+1),q.s+1,q.a,q.G,q.P])]},
+   {name:'Noi luc',rows:[['Đoạn dầm','x (m)','Mmax (kNm)','Mmin (kNm)','Qmax (kN)','Qmin (kN)'],...S.pts.filter((q,i,a)=>i==0||Math.abs(q.x-a[i-1].x)>1e-4).map(q=>[seg[q.s].nm,r3(q.x),r2(q.Mx),r2(q.Mn),r2(q.Qx),r2(q.Qn)])]},
+   {name:'Cot thep',rows:[['Tiết diện','M (kNm)','Cách tính',"b'f (mm)",'αm','ξ','As yêu cầu (mm²)','Chọn','As chọn (mm²)',"A's yêu cầu (mm²)",'Thép nén','μ (%)'],
+    ...S.secs.map(c=>[c.nm,r2(c.M),c.mode,c.mode.startsWith('Chữ T')?Math.round(c.bf):'',+c.am.toFixed(4),+(c.xi||0).toFixed(4),Math.round(c.Areq),c.bar?bs(c.bar):'không đạt',c.bar?Math.round(c.bar.A):'',c.As2>0?Math.round(c.As2):'',c.As2>0?bs(c.barC):'',c.bar?r2(c.mu):''])]},
+   {name:'Cot dai',rows:[['Đoạn dầm','|Q|max (kN)','Cách bố trí','qsw yêu cầu (N/mm)','Φ đai (mm)','Số nhánh','Asw (mm²)','Bước đai gần gối (mm)','Bước đai giữa nhịp (mm)','Q ≤ 0,3Rb·b·h0'],
+    ...S.st.map(x=>[x.nm,r2(x.Q),x.how,x.qsw?r2(x.qsw):'',S.dw,2,+(2*Math.PI*S.dw*S.dw/4).toFixed(1),x.s1,x.t=='sp'?x.s2:'',x.ok?'Đạt':'Không đạt']),
+    [],['Ghi chú: Q ≤ Qb + Qsw với c = 2h0: Qb = 0,75Rbt·b·h0; Qsw = 1,5qsw·h0; s ≤ Rsw·Asw/qsw; s ≤ Rbt·b·h0²/Q; gần gối s ≤ h0/2 và 300 mm; giữa nhịp s ≤ 0,75h0 và 500 mm.']]},
+   {name:'Chi phi uoc tinh',head:[0,4],rows:[['Vật liệu','Khối lượng','Đơn vị','Đơn giá (đ)','Thành tiền (đ)'],
+    ['Cốt thép',r2(S.tot),'kg',S.uS,Math.round(S.cS)],['Bê tông dầm (dưới sàn)',r3(S.Vb),'m³',S.uC,Math.round(S.cC)],['Ván khuôn dầm',r2(S.Af),'m²',S.uF,Math.round(S.cF)],
+    ['Tổng','','','',Math.round(S.cT)],['Chi phí trên 1 m dài dầm','','đ/m','',Math.round(S.cT/S.Ltot)],[],
+    ['Ghi chú: chỉ tính vật liệu chính để so sánh phương án; không phải dự toán (chưa có nhân công, máy, hao hụt, chi phí chung, thuế). Đơn giá do người dùng nhập.']]},
+   {name:'Thong ke thep',head:[0,S.bars.length+1],rows:[['Số hiệu','Mô tả','Φ (mm)','Dài 1 thanh (mm)','Số lượng','Tổng dài (m)','Khối lượng (kg)'],...S.bars.map(o=>[o.mk,o.desc,o.d,o.len,o.k,r2(o.k*o.len/1000),r2(o.kg)]),['','Tổng','','','','',r2(S.tot)]]}];
+  return makeXlsx(sheets);
+}
+$('xdxf').onclick=()=>save('dam-lien-tuc.dxf',dxf());
+$('xxls').onclick=()=>save('dam-lien-tuc.xlsx',xlsx());
+
+/* ---------- LƯU / MỞ DỰ ÁN ---------- */
+const fields=()=>[...document.querySelectorAll('#f1 input,#f1 select,#f2 input,#f2 select,#f3 input,#f3 select,#f4 input,#tl input')].filter(e=>e.id);
+const pmsg=t=>{$('pmsg').textContent=t;};
+$('psave').onclick=()=>{const inputs={};fields().forEach(e=>inputs[e.id]=e.type=='checkbox'?e.checked:e.value);
+  save('du-an-dam-lien-tuc.json',JSON.stringify({app:'dam-lien-tuc-btct',ver:2,inputs,PL},null,1),pmsg);};
+$('popen').onchange=e=>{const f=e.target.files[0];if(!f)return;const rd=new FileReader();
+  rd.onload=()=>{try{const st=JSON.parse(rd.result);if(!st||st.app!=='dam-lien-tuc-btct'||typeof st.inputs!='object')throw 0;
+      fields().forEach(el=>{if(!(el.id in st.inputs))return;const val=st.inputs[el.id];if(el.type=='checkbox')el.checked=!!val;else el.value=String(val);});
+      PL=(Array.isArray(st.PL)?st.PL:[]).slice(0,20).map(q=>({s:Math.max(0,+q.s|0),a:+q.a||0,G:+q.G||0,P:+q.P||0}));
+      lastNs=-1;calcAll();pmsg('Đã mở '+f.name+'.');}
+    catch(_){pmsg('File không đúng định dạng dự án.');}
+    e.target.value='';};
+  rd.readAsText(f);};
+
+/* ---------- ĐIỀU KHIỂN ---------- */
+function drawAll(){draw1();draw2();drawSecs('secs3');drawSecs('secs4');draw4();}
+// kiểm tra số liệu đầu vào trước khi tính
+function check(){
+  const e=[],raw=$('spans').value.replace(/,\s+/g,';').split(/[;\s]+/).filter(t=>t!==''),L=parseSpans(),num=id=>parseFloat(String($(id).value).replace(',','.'));
+  const b=num('b'),h=num('h'),a=num('a'),hs=num('lt2');
+  if(!(b>=100&&b<=1000))e.push('Bề rộng dầm b phải từ 100 đến 1000 mm (bước 1).');
+  if(!(h>=200&&h<=2000))e.push('Chiều cao dầm h phải từ 200 đến 2000 mm (bước 1).');
+  if(!(hs>=0)||(h>0&&hs>=h-100))e.push('Chiều dày bản sàn BTCT phải không âm và nhỏ hơn h − 100 mm (bảng lớp sàn, bước 1).');
+  if(!(a>=20)||(h>0&&a>0.3*h))e.push('Khoảng cách a phải từ 20 mm đến 0,3h (bước 3).');
+  [['ls','Bề rộng sàn truyền tải',1],['ptc','Hoạt tải tiêu chuẩn',1],['ht','Chiều cao tường',1],['tt','Chiều dày tường',1],['cl','Công xôn trái',2],['cr','Công xôn phải',2],['uS','Đơn giá thép',4],['uC','Đơn giá bê tông',4],['uF','Đơn giá ván khuôn',4]]
+    .forEach(([id,nm,k])=>{const x=num(id);if(!(x>=0))e.push(`${nm} phải là số không âm (bước ${k}).`);});
+  if(!(num('np')>0))e.push('Hệ số độ tin cậy phải lớn hơn 0 (bước 1).');
+  for(let i=0;i<LAY.length;i++)for(const k of ['lt','lg','lf'])if(!(num(k+i)>=0)){e.push(`Bảng lớp sàn: giá trị ở dòng "${LAY[i].n}" phải là số không âm.`);break;}
+  if(!L.length)e.push('Chưa nhập chiều dài nhịp hợp lệ (0,5 đến 30 m), ví dụ: 6; 6,6; 6 (bước 2).');
+  else if(L.length<raw.length)e.push(raw.length>8&&L.length==8?'Chỉ tính tối đa 8 nhịp (bước 2).':'Có chiều dài nhịp không hợp lệ (cần từ 0,5 đến 30 m, ngăn cách bằng dấu ;) (bước 2).');
+  if(L.length&&(num('cl')>Math.max(...L)||num('cr')>Math.max(...L)))e.push('Công xôn không nên dài hơn nhịp lớn nhất của dầm (bước 2).');
+  PL.forEach((q,i)=>{if(L[q.s]&&(q.a<0||q.a>L[q.s]))e.push(`Lực tập trung thứ ${i+1}: a phải nằm trong nhịp ${q.s+1} (0 đến ${n(L[q.s],2)} m).`);if(q.G<0||q.P<0)e.push(`Lực tập trung thứ ${i+1}: G, P phải không âm.`);});
+  $('verr').innerHTML=e.length?'<b>Số liệu chưa hợp lệ, chưa tính được.</b> Sửa các mục sau:<ul>'+e.map(x=>`<li>${esc(x)}</li>`).join('')+'</ul>':'';
+  $('verr').hidden=!e.length;document.querySelector('main').classList.toggle('bad',e.length>0);
+  ['xdxf','xxls'].forEach(id=>$(id).disabled=e.length>0);
+  return !e.length;
+}
+function calcAll(){if(!check())return;calc1();calc2();calc3();calc4();drawAll();}
+['f1','f2','f3','f4','tl'].forEach(id=>{$(id).addEventListener('input',calcAll);$(id).addEventListener('change',calcAll);});
+document.querySelectorAll('form').forEach(f=>f.addEventListener('submit',e=>e.preventDefault()));
+function route(){const m=/^#b([1-4])$/.exec(location.hash),k=m?m[1]:'1';
+  for(let i=1;i<=4;i++)$('st'+i).hidden=String(i)!==k;
+  document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.dataset.s===k));
+  drawAll();if(m)window.scrollTo({top:0});}
+window.addEventListener('hashchange',route);
+calcAll();route();
+const ro=new ResizeObserver(()=>{draw1();draw2();draw4();});['sv1','sv2','sv4'].forEach(i=>ro.observe($(i)));
+if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)&&document.querySelector('link[rel=manifest]'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+
+</body>
+</html>
