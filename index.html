@@ -97,6 +97,11 @@ ol.steps{margin:0;padding-left:22px;display:grid;gap:6px;font-variant-numeric:ta
 .sec svg{width:100%;height:150px;display:block}
 .sec b{display:block}
 .sec small{color:var(--mute);display:block}
+.rv{border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:0 0 18px}
+.rv h3{margin:0 0 4px}.rv .vd{font-weight:600;margin:0 0 10px}
+.rv ul{list-style:none;margin:0;padding:0}.rv li{display:grid;grid-template-columns:14px minmax(0,1fr);gap:10px;padding:8px 0;border-top:1px solid var(--line)}
+.rv li i{width:12px;height:12px;border-radius:50%;margin-top:5px;background:var(--acc)}.rv li.y i{background:#e0a100}.rv li.r i{background:var(--coral)}
+.rv li b{display:block}.rv li span{color:var(--mute);font-size:14px}.rv .note{margin-top:10px}
 .msg{border-left:4px solid var(--coral);background:var(--panel);padding:10px 14px;border-radius:0 8px 8px 0;margin-bottom:14px}
 .next{display:flex;justify-content:flex-end;gap:10px;margin-top:22px;flex-wrap:wrap}
 .note{font-size:14px;color:var(--mute);margin:8px 0 0}
@@ -135,6 +140,7 @@ footer{border-top:1px solid var(--line);padding-block:18px;color:var(--mute);fon
 <form id="f1">
 <div class="row2"><label>Bề rộng dầm b<div class="in"><input id="b" type="number" value="220"><span>mm</span></div></label>
 <label>Chiều cao h<div class="in"><input id="h" type="number" value="450"><span>mm</span></div></label></div>
+<label>Loại dầm (dùng cho phần nhận xét)<div class="in"><select id="btype"><option value="phu" selected>Dầm phụ (gác lên dầm chính)</option><option value="chinh">Dầm chính (gác lên cột)</option></select></div></label>
 <label>Bề rộng sàn truyền tải lên dầm<div class="in"><input id="ls" type="number" value="2.4" step="0.1"><span>m</span></div></label>
 <label>Công năng<div class="in"><select id="use"></select></div></label>
 <div class="row2"><label>Hoạt tải tiêu chuẩn<div class="in"><input id="ptc" type="number" value="2" step="0.1"><span>kN/m²</span></div></label>
@@ -197,6 +203,7 @@ footer{border-top:1px solid var(--line);padding-block:18px;color:var(--mute);fon
 </div>
 <div>
 <div id="r3"></div>
+<div class="rv" id="rv"></div>
 <h3>Cốt thép dọc</h3>
 <div class="scroll"><table id="t3"></table></div>
 <h3>Cốt đai</h3>
@@ -489,6 +496,56 @@ function calc3(){
   $('ssel').innerHTML=secs.map(c=>`<option value="${c.id}">${c.nm} (M = ${n(c.M,1)} kNm)</option>`).join('');
   $('ssel').value=secs.some(c=>c.id==cur)?cur:big.id;showSteps();
 }
+/* ---------- NHẬN XÉT THIẾT KẾ (quy tắc kinh nghiệm, tham khảo) ---------- */
+function review(){
+  const {b,h,a,h0,L,cl,cr,secs,st,tot,Vb,Rb,Rs,xiR,aR}=S,R=[],lc=t=>t[0].toLowerCase()+t.slice(1),up50=x=>Math.ceil(x/50)*50,dn50=x=>Math.floor(x/50)*50;
+  const add=(lv,t,d)=>R.push({lv,t,d});
+  // 1. h/L
+  const chinh=$('btype').value=='chinh',[lo,hi]=chinh?[8,12]:[12,20],Lm=Math.max(...L),r=Lm*1000/h,nm=chinh?'dầm chính':'dầm phụ';
+  const hA=up50(Lm*1000/hi),hB=dn50(Lm*1000/lo),rg=`h ≈ L/${hi} đến L/${lo} = ${hA}–${hB} mm`;
+  if(r>hi*1.25)add('r',`Dầm quá thấp: L/h = ${n(r,1)}`,`Với ${nm} nên lấy ${rg} (L = ${n(Lm,2)} m là nhịp lớn nhất). Dầm thấp thì võng lớn, dễ nứt. Nên tăng h.`);
+  else if(r>hi)add('y',`Dầm hơi thấp: L/h = ${n(r,1)}`,`Với ${nm} nên lấy ${rg}. Có thể tăng h lên khoảng ${hA} mm để hạn chế võng.`);
+  else if(r<lo)add('y',`Dầm cao hơn mức thường dùng: L/h = ${n(r,1)}`,`Với ${nm} thường lấy ${rg}. Có thể giảm h để tiết kiệm bê tông và tăng chiều cao thông thủy.`);
+  else add('g',`Chiều cao dầm hợp lý: L/h = ${n(r,1)}`,`Nằm trong khoảng L/${hi} đến L/${lo} thường dùng cho ${nm}. Tỉ lệ này cũng là cách khống chế gián tiếp độ võng.`);
+  const Lc=Math.max(cl,cr);if(Lc>0){const rc=Lc*1000/h;if(rc>7)add('y',`Công xôn dài so với h: L<sub>c</sub>/h = ${n(rc,1)}`,`Công xôn thường lấy h ≥ L<sub>c</sub>/7 = ${up50(Lc*1000/7)} mm vì đầu mút tự do võng nhiều.`);}
+  // 2. b/h
+  const k=b/h,bA=Math.ceil(0.3*h/10)*10,bB=Math.floor(0.5*h/10)*10;
+  if(k<0.3)add('y',`Dầm hơi mảnh: b/h = ${n(k,2)}`,`Thường lấy b = (0,3–0,5)h = ${bA}–${bB} mm. Dầm quá hẹp khó đổ bê tông và khó xếp thép.`);
+  else if(k>0.5)add('y',`Dầm hơi bè: b/h = ${n(k,2)}`,`Thường lấy b = (0,3–0,5)h = ${bA}–${bB} mm. Tăng h hiệu quả hơn tăng b vì khả năng chịu uốn tỉ lệ với h₀².`);
+  else add('g',`Tỉ lệ b/h hợp lý: ${n(k,2)}`,'Nằm trong khoảng 0,3–0,5 thường dùng.');
+  // 3. μ
+  const ok=secs.filter(c=>c.bar),muR=xiR*Rb/Rs*100;
+  if(ok.length){const c=ok.reduce((x,y)=>y.mu>x.mu?y:x),mu=c.mu;
+    if(mu>Math.min(0.8*muR,2.5))add('r',`Hàm lượng thép quá cao: μ = ${n(mu,2)}% tại ${lc(c.nm)}`,`Gần giới hạn μ<sub>max</sub> = ξ<sub>R</sub>R<sub>b</sub>/R<sub>s</sub> = ${n(muR,2)}%. Thép dày, khó đổ bê tông, dầm phá hoại giòn. Nên tăng tiết diện.`);
+    else if(mu>1.5)add('y',`Hàm lượng thép khá cao: μ = ${n(mu,2)}% tại ${lc(c.nm)}`,`Khoảng kinh tế với dầm vào cỡ 0,8–1,5%. Tăng h một chút sẽ giảm thép đáng kể.`);
+    else if(mu<0.8)add('y',`Hàm lượng thép thấp: μ lớn nhất = ${n(mu,2)}% tại ${lc(c.nm)}`,`Khoảng kinh tế với dầm vào cỡ 0,8–1,5%. Tiết diện đang khá lớn so với tải, có thể giảm h hoặc b nếu điều kiện võng cho phép.`);
+    else add('g',`Hàm lượng thép hợp lý: μ lớn nhất = ${n(mu,2)}% tại ${lc(c.nm)}`,'Nằm trong khoảng kinh tế 0,8–1,5%.');}
+  // 4. cốt kép / không đạt
+  const kep=secs.filter(c=>c.As2>0),bad=secs.filter(c=>!c.ok);
+  if(bad.length)add('r',`${bad.length} tiết diện không bố trí đủ thép`,`${bad.map(c=>c.nm).join(', ')}: không xếp đủ thép trong một lớp. Phải tăng b, h hoặc cấp bê tông.`);
+  if(kep.length){const Mk=Math.max(...kep.map(c=>Math.abs(c.M))),hk=up50(Math.sqrt(Mk*1e6/(aR*Rb*b))+a);
+    add('y',`Phải đặt cốt kép tại ${kep.length} tiết diện`,`${kep.map(c=>c.nm).join(', ')}: α<sub>m</sub> > α<sub>R</sub>. Muốn chỉ cần cốt đơn thì h ≥ √(M/(α<sub>R</sub>R<sub>b</sub>b)) + a ≈ ${hk} mm, hoặc tăng cấp bê tông. Tăng tiết diện thường rẻ hơn đặt thép chịu nén.`);}
+  else if(!bad.length)add('g','Mọi tiết diện chỉ cần cốt đơn','α<sub>m</sub> ≤ α<sub>R</sub> ở tất cả tiết diện: bê tông vùng nén đủ chịu, không cần thép chịu nén.');
+  // 5. thép dư
+  const du=secs.filter(c=>c.bar&&c.As>c.Amin*1.01&&c.bar.A/c.Areq>1.3);
+  if(du.length)add('y',`Thép chọn dư hơn 30% tại ${du.length} tiết diện`,du.map(c=>`${c.nm}: cần ${n(c.Areq,0)} mm², chọn ${bs(c.bar)} = ${n(c.bar.A,0)} mm² (dư ${n((c.bar.A/c.Areq-1)*100,0)}%)`).join('; ')+'. Do chỉ chọn các thanh cùng đường kính, một lớp; có thể phối hợp hai đường kính để sát hơn.');
+  else if(ok.length)add('g','Thép chọn sát yêu cầu','Ở mọi tiết diện, diện tích thép chọn không vượt quá 30% so với yêu cầu.');
+  // 6. lực cắt
+  const Qc=0.3*Rb*b*h0/1e3,Qm=Math.max(...st.map(x=>x.Q));
+  if(st.some(x=>!x.ok))add('r',`Lực cắt vượt khả năng của bê tông: Q = ${n(Qm)} kN > 0,3R<sub>b</sub>·b·h₀ = ${n(Qc)} kN`,'Bê tông giữa các vết nứt nghiêng bị nén vỡ, tăng đai cũng không giải quyết được. Phải tăng b hoặc h.');
+  else add('g',`Lực cắt đạt: Q<sub>max</sub> = ${n(Qm)} kN = ${n(Qm/Qc*100,0)}% của 0,3R<sub>b</sub>·b·h₀`,st.every(x=>x.how=='Cấu tạo')?'Q nhỏ, cốt đai chỉ cần đặt theo cấu tạo.':'Cốt đai được tính theo lực cắt ở các đoạn có Q lớn.');
+  // 7. kg/m³
+  const kg=Vb>0?tot/Vb:0;
+  if(kg<100)add('y',`Chỉ số thép thấp: ${n(kg,0)} kg/m³`,'Dầm thường vào khoảng 100–200 kg thép trên 1 m³ bê tông. Chỉ số thấp cho thấy tiết diện có thể đang dư.');
+  else if(kg>200)add('y',`Chỉ số thép cao: ${n(kg,0)} kg/m³`,'Dầm thường vào khoảng 100–200 kg/m³. Chỉ số cao cho thấy tiết diện hơi nhỏ, nhiều thép, tốn chi phí.');
+  else add('g',`Chỉ số thép hợp lý: ${n(kg,0)} kg/m³`,'Nằm trong khoảng 100–200 kg thép trên 1 m³ bê tông thường gặp ở dầm.');
+  const nr=R.filter(x=>x.lv=='r').length,ny=R.filter(x=>x.lv=='y').length;
+  const vd=nr?`Chưa đạt: ${nr} điểm cần sửa${ny?`, ${ny} điểm nên xem lại`:''}.`:ny?`Đạt yêu cầu chịu lực. ${ny} điểm nên xem lại để thiết kế hợp lý, kinh tế hơn.`:'Thiết kế hợp lý: tất cả các kiểm tra đều đạt.';
+  S.rv={R,vd,nr,ny};
+  const T={g:'Hợp lý',y:'Nên xem lại',r:'Cần sửa'};
+  $('rv').innerHTML=`<h3>Nhận xét thiết kế</h3><p class="vd">${vd}</p><ul>`+R.map(x=>`<li class="${x.lv}"><i title="${T[x.lv]}"></i><div><b>${x.t}</b><span>${x.d}</span></div></li>`).join('')+
+   `</ul><p class="note">Các ngưỡng là giá trị kinh nghiệm hay dùng trong giáo trình BTCT, dùng để tham khảo, không phải điều khoản bắt buộc của TCVN 5574:2018. Web chưa kiểm tra nứt và võng.</p>`;
+}
 function showSteps(){const c=S.secs.find(z=>z.id==$('ssel').value)||S.secs[0];
   $('k3').innerHTML=c.st.map(x=>`<li>${x}</li>`).join('')+
    `<li>Cốt đai: Q ≤ Q<sub>b</sub> + Q<sub>sw</sub> với c = 2h₀: Q<sub>b</sub> = 0,75R<sub>bt</sub>bh₀, Q<sub>sw</sub> = 1,5q<sub>sw</sub>h₀; s ≤ R<sub>sw</sub>A<sub>sw</sub>/q<sub>sw</sub>, s ≤ R<sub>bt</sub>bh₀²/Q, gần gối s ≤ h₀/2 và 300 mm.</li>`;}
@@ -689,6 +746,7 @@ function dxf(){
     else{w(0,'TEXT');w(8,p.ly);w(7,'STANDARD');w(10,f(a[0]));w(20,f(a[1]));w(30,'0.0');w(40,f(a[2]));w(1,enc(a[3]));if(a[4])w(50,f(a[4]));w(72,p.al=='l'?0:1);w(73,2);w(11,f(a[0]));w(21,f(a[1]));w(31,'0.0');}});
   w(0,'ENDSEC');w(0,'EOF');return o.join('\r\n')+'\r\n';
 }
+const strip=t=>String(t).replace(/<sub>(.*?)<\/sub>/g,'$1').replace(/<sup>(.*?)<\/sup>/g,'$1').replace(/<[^>]+>/g,'');
 function xlsx(){
   const r2=x=>+(+x).toFixed(2),r3=x=>+(+x).toFixed(3),{seg,fix,lab,nn}=S;
   const supTxt=j=>fix[j].t?'Ngàm':'Khớp';
@@ -721,6 +779,8 @@ function xlsx(){
     ['Cốt thép',r2(S.tot),'kg',S.uS,Math.round(S.cS)],['Bê tông dầm (dưới sàn)',r3(S.Vb),'m³',S.uC,Math.round(S.cC)],['Ván khuôn dầm',r2(S.Af),'m²',S.uF,Math.round(S.cF)],
     ['Tổng','','','',Math.round(S.cT)],['Chi phí trên 1 m dài dầm','','đ/m','',Math.round(S.cT/S.Ltot)],[],
     ['Ghi chú: chỉ tính vật liệu chính để so sánh phương án; không phải dự toán (chưa có nhân công, máy, hao hụt, chi phí chung, thuế). Đơn giá do người dùng nhập.']]},
+   {name:'Nhan xet',head:[0,2],rows:[['NHẬN XÉT THIẾT KẾ'],[S.rv.vd],['Mức','Nội dung','Giải thích, gợi ý'],...S.rv.R.map(x=>[{g:'Hợp lý',y:'Nên xem lại',r:'Cần sửa'}[x.lv],strip(x.t),strip(x.d)]),[],
+    ['Ghi chú: ngưỡng kinh nghiệm tham khảo theo giáo trình BTCT, không phải điều khoản bắt buộc của TCVN 5574:2018. Chưa kiểm tra nứt và võng.']]},
    {name:'Thong ke thep',head:[0,S.bars.length+1],rows:[['Số hiệu','Mô tả','Φ (mm)','Dài 1 thanh (mm)','Số lượng','Tổng dài (m)','Khối lượng (kg)'],...S.bars.map(o=>[o.mk,o.desc,o.d,o.len,o.k,r2(o.k*o.len/1000),r2(o.kg)]),['','Tổng','','','','',r2(S.tot)]]}];
   return makeXlsx(sheets);
 }
@@ -764,7 +824,7 @@ function check(){
   ['xdxf','xxls'].forEach(id=>$(id).disabled=e.length>0);
   return !e.length;
 }
-function calcAll(){if(!check())return;calc1();calc2();calc3();calc4();drawAll();}
+function calcAll(){if(!check())return;calc1();calc2();calc3();calc4();review();drawAll();}
 ['f1','f2','f3','f4','tl'].forEach(id=>{$(id).addEventListener('input',calcAll);$(id).addEventListener('change',calcAll);});
 document.querySelectorAll('form').forEach(f=>f.addEventListener('submit',e=>e.preventDefault()));
 function route(){const m=/^#b([1-4])$/.exec(location.hash),k=m?m[1]:'1';
