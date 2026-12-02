@@ -109,8 +109,6 @@ footer{border-top:1px solid var(--line);padding-block:18px;color:var(--mute);fon
 @media(max-width:760px){.step{grid-template-columns:minmax(0,1fr)}nav a{flex-direction:column;gap:4px;padding:8px 4px;font-size:13px;text-align:center}}
 </style>
 
-</head>
-<body>
 <header class="band"><div class="wrap">
 <h1>Thiết kế dầm liên tục BTCT</h1>
 <p>Từ tải trọng đến bản vẽ thi công trong 4 bước. Gối khớp, gối ngàm, công xôn, lực tập trung, tiết diện chữ T và cốt kép. Tính theo TCVN 5574:2018.</p>
@@ -549,10 +547,10 @@ function build(){
     if(z.top){const j=z.j;xm=j<nn-1?X[j]+Math.min(900,0.25*Lm(j)):X[j]-Math.min(900,0.25*Lm(j-1));}
     else{const e=z.e,L=Lm(e);xm=X[e]+Math.min(Math.max(seg[e].Mmax.xl*1000,0.4*L),0.6*L);}
     z.xm=xm;Ln(xm,h+60,xm,h+330,'KICHTHUOC');Ln(xm,-60,xm,-120,'KICHTHUOC');Ln(xm-80,h+330,xm,h+330,'KICHTHUOC');Tx(xm,h+450,175,z.id);});
-  Tx(0,h+900,250,'MAT CAT DOC DAM LIEN TUC  -  TL 1:50','CHU','E',0,'l');
+  Tx(0,h+900,250,'MẶT CẮT DỌC DẦM LIÊN TỤC  -  TL 1:50','CHU','E',0,'l');
   // ===== MẶT CẮT NGANG (phóng to K lần) =====
   const sf=300,gap=K*(b+2*sf)+2600,top=-1900;let ox=0;
-  Tx(0,top+300,250,'CAC MAT CAT NGANG  -  TL 1:20','CHU','E',0,'l');
+  Tx(0,top+300,250,'CÁC MẶT CẮT NGANG  -  TL 1:20','CHU','E',0,'l');
   secs.forEach((z,k)=>{const g='S'+k,oy=top-K*h,P=(x,y)=>[ox+K*(x+sf),oy+K*y],L2=(x1,y1,x2,y2,ly)=>{const p=P(x1,y1),q=P(x2,y2);Ln(p[0],p[1],q[0],q[1],ly,g);};
     // bê tông: sườn + hai bên sàn
     L2(-sf,h,b+sf,h,'BETONG');L2(-sf,h-hs,0,h-hs,'BETONG');L2(b,h-hs,b+sf,h-hs,'BETONG');L2(-sf,h-hs,-sf,h,'BETONG');L2(b+sf,h-hs,b+sf,h,'BETONG');
@@ -576,23 +574,23 @@ function build(){
     dimH(pb[0],pr[0],pb[1]-350,String(b),g,pb[1]-60);
     dimV(pb[1],pt[1],pl[0]-300,String(h),g,pl[0]-60);
     const ph=P(-sf,h-hs);dimV(ph[1],pt[1],pl[0]-650,String(hs),g,pl[0]-60);
-    Tx(P(b/2,0)[0],pb[1]-950,175,`MAT CAT ${z.id}-${z.id}`,'CHU',g);
+    Tx(P(b/2,0)[0],pb[1]-950,175,`MẶT CẮT ${z.id}-${z.id}`,'CHU',g);
     ox+=gap;});
   // ===== BẢNG THỐNG KÊ CỐT THÉP =====
   const W=[700,3000,800,1200,700,1400,1400],HR=500,tx0=0,ty0=top-K*h-2300,cols=W.reduce((p,w)=>{p.push(p[p.length-1]+w);return p;},[0]),TW=cols[cols.length-1];
   const nr=bars.length+2,yB=ty0-nr*HR;
-  Tx(tx0,ty0+300,250,'BANG THONG KE COT THEP','CHU','TB',0,'l');
+  Tx(tx0,ty0+300,250,'BẢNG THỐNG KÊ CỐT THÉP','CHU','TB',0,'l');
   for(let r=0;r<=nr;r++)Ln(tx0,ty0-r*HR,tx0+TW,ty0-r*HR,'KICHTHUOC','TB');
   cols.forEach((x,i)=>Ln(tx0+x,ty0,tx0+x,i>0&&i<cols.length-1?yB+HR:yB,'KICHTHUOC','TB'));Ln(tx0+TW,ty0,tx0+TW,yB,'KICHTHUOC','TB');
   const cell=(r,ci,t,al='c')=>Tx(al=='c'?tx0+cols[ci]+W[ci]/2:tx0+cols[ci]+120,ty0-r*HR-HR/2,TH,String(t),'CHU','TB',0,al);
-  ['SH','HINH DANG','%%c (mm)','DAI (mm)','SL','TONG DAI (m)','KL (kg)'].forEach((t,i)=>cell(0,i,t));
+  ['SH','HÌNH DẠNG','%%c (mm)','DÀI (mm)','SL','TỔNG DÀI (m)','KL (kg)'].forEach((t,i)=>cell(0,i,t));
   bars.forEach((o,i)=>{const r=i+1,yc=ty0-r*HR-HR/2,xa=tx0+cols[1]+300,xb=tx0+cols[2]-300;
     cell(r,0,o.mk);cell(r,2,o.d);cell(r,3,o.len);cell(r,4,o.k);cell(r,5,(o.k*o.len/1000).toFixed(2));cell(r,6,o.kg.toFixed(2));
     if(o.shape=='dai'){const hh=320,ww=hh*(b-2*c)/(h-2*c),xm=(xa+xb)/2;Ln(xm-ww/2,yc-hh/2,xm+ww/2,yc-hh/2,'THEP','TB');Ln(xm+ww/2,yc-hh/2,xm+ww/2,yc+hh/2,'THEP','TB');
       Ln(xm+ww/2,yc+hh/2,xm-ww/2,yc+hh/2,'THEP','TB');Ln(xm-ww/2,yc+hh/2,xm-ww/2,yc-hh/2,'THEP','TB');Tx(xm+ww/2+90,yc,100,`${b-2*c}x${h-2*c}`,'CHU','TB',0,'l');}
     else{Ln(xa,yc-40,xb,yc-40,'THEP','TB');if(o.shape=='moc'){Ln(xa,yc-40,xa,yc-160,'THEP','TB');Ln(xb,yc-40,xb,yc-160,'THEP','TB');}Tx((xa+xb)/2,yc+90,100,String(o.len),'CHU','TB',0);}});
-  Tx(tx0+cols[1]/2+W[1]/2,yB+HR/2,TH,'TONG KHOI LUONG','CHU','TB',0);cell(nr-1,6,bars.reduce((s,o)=>s+o.kg,0).toFixed(2));
-  Tx(tx0,yB-400,TH,'GHI CHU: KICH THUOC TINH BANG mm. BE TONG '+$('cls').value+', THEP DOC '+($('rs').value=='350'?'CB400-V':'CB300-V')+', THEP DAI CB240-T. LOP BAO VE 25 mm.','CHU','TB',0,'l');
+  Tx(tx0+cols[1]/2+W[1]/2,yB+HR/2,TH,'TỔNG KHỐI LƯỢNG','CHU','TB',0);cell(nr-1,6,bars.reduce((s,o)=>s+o.kg,0).toFixed(2));
+  Tx(tx0,yB-400,TH,'GHI CHÚ: Kích thước tính bằng mm. Bê tông '+$('cls').value+', thép dọc '+($('rs').value=='350'?'CB400-V':'CB300-V')+', thép đai CB240-T. Lớp bảo vệ 25 mm.','CHU','TB',0,'l');
   MODEL=M;S.bars=bars;
 }
 function calc4(){
@@ -681,13 +679,14 @@ function dxf(){
   const LY=[['BETONG',7],['THEP',1],['THEP_DAI',3],['KICHTHUOC',8],['CHU',2]],o=[],w=(c,v)=>o.push(c,v);
   w(0,'SECTION');w(2,'HEADER');w(9,'$ACADVER');w(1,'AC1009');w(0,'ENDSEC');
   w(0,'SECTION');w(2,'TABLES');w(0,'TABLE');w(2,'LTYPE');w(70,1);w(0,'LTYPE');w(2,'CONTINUOUS');w(70,0);w(3,'Solid line');w(72,65);w(73,0);w(40,'0.0');w(0,'ENDTAB');
+  w(0,'TABLE');w(2,'STYLE');w(70,1);w(0,'STYLE');w(2,'STANDARD');w(70,0);w(40,'0.0');w(41,'1.0');w(50,'0.0');w(71,0);w(42,'2.5');w(3,'arial.ttf');w(4,'');w(0,'ENDTAB');
   w(0,'TABLE');w(2,'LAYER');w(70,LY.length);LY.forEach(([nm,c])=>{w(0,'LAYER');w(2,nm);w(70,0);w(62,c);w(6,'CONTINUOUS');});w(0,'ENDTAB');w(0,'ENDSEC');
   w(0,'SECTION');w(2,'ENTITIES');
   const f=x=>(+x).toFixed(2);
   MODEL.forEach(p=>{const a=p.a;
     if(p.t=='L'){w(0,'LINE');w(8,p.ly);w(10,f(a[0]));w(20,f(a[1]));w(30,'0.0');w(11,f(a[2]));w(21,f(a[3]));w(31,'0.0');}
     else if(p.t=='C'){w(0,'CIRCLE');w(8,p.ly);w(10,f(a[0]));w(20,f(a[1]));w(30,'0.0');w(40,f(a[2]));}
-    else{w(0,'TEXT');w(8,p.ly);w(10,f(a[0]));w(20,f(a[1]));w(30,'0.0');w(40,f(a[2]));w(1,enc(a[3]));if(a[4])w(50,f(a[4]));w(72,p.al=='l'?0:1);w(73,2);w(11,f(a[0]));w(21,f(a[1]));w(31,'0.0');}});
+    else{w(0,'TEXT');w(8,p.ly);w(7,'STANDARD');w(10,f(a[0]));w(20,f(a[1]));w(30,'0.0');w(40,f(a[2]));w(1,enc(a[3]));if(a[4])w(50,f(a[4]));w(72,p.al=='l'?0:1);w(73,2);w(11,f(a[0]));w(21,f(a[1]));w(31,'0.0');}});
   w(0,'ENDSEC');w(0,'EOF');return o.join('\r\n')+'\r\n';
 }
 function xlsx(){
