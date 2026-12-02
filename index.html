@@ -70,6 +70,7 @@ label.chk input{width:20px;height:20px;margin:0;flex:none;accent-color:var(--gre
 #tp th,#tp td{padding:4px 3px;text-align:center}
 #tp td input,#tp td select{width:100%;min-width:0;font:14px Inter,sans-serif;border:1px solid var(--line);border-radius:6px;padding:6px 4px;background:var(--bg);color:var(--ink);text-align:right}
 #tp td select{text-align:left}
+select option{background-color:var(--bg);color:var(--ink)}
 #tp .x{border:0;background:none;color:var(--coral);font-size:18px;cursor:pointer;width:28px;height:32px}
 .res{display:grid;grid-template-columns:repeat(auto-fit,minmax(9.5em,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-bottom:18px}
 .res div{background:var(--bg);padding:12px 14px}
@@ -193,9 +194,9 @@ footer{border-top:1px solid var(--line);padding-block:18px;color:var(--mute);fon
 <p class="lead">Cốt dọc tại giữa nhịp và trên gối, cốt đai theo lực cắt.</p>
 <form id="f3">
 <label>Khoảng cách a (tâm thép đến mép)<div class="in"><input id="a" type="number" value="40"><span>mm</span></div></label>
-<label>Cấp bê tông<div class="in"><select id="cls"><option>B20</option><option selected>B25</option><option>B30</option><option>B35</option></select></div></label>
+<label>Cấp bê tông<div class="in"><select id="cls"><option>B20</option><option selected>B25</option><option>B30</option><option>B35</option><option>B40</option><option>B45</option></select></div></label>
 <label>Thép dọc<div class="in"><select id="rs"><option value="260">CB300-V (Rs = Rsc = 260 MPa)</option><option value="350" selected>CB400-V (Rs = Rsc = 350 MPa)</option></select></div></label>
-<label>Cốt đai (CB240-T, 2 nhánh)<div class="in"><select id="dw"><option value="6">Φ6</option><option value="8" selected>Φ8</option></select></div></label>
+<label>Cốt đai (CB240-T, 2 nhánh)<div class="in"><select id="dw"><option value="6">Φ6</option><option value="8" selected>Φ8</option><option value="10">Φ10</option></select></div></label>
 <label class="chk"><input type="checkbox" id="tsec" checked>Kể cánh sàn khi tính mô men dương (tiết diện chữ T)</label>
 <label>Khoảng cách tim các dầm song song<div class="in"><input id="bsp" type="number" step="0.1" placeholder="để trống: lấy bằng ls"><span>m</span></div></label>
 <p class="from">Nội lực lấy từ bước 2. Khi α<sub>m</sub> > α<sub>R</sub> chương trình tự tính cốt kép, khoảng cách tâm thép chịu nén a' lấy bằng a.</p>
@@ -259,7 +260,7 @@ const n=(x,d=2)=>Number(x).toLocaleString('vi-VN',{minimumFractionDigits:d,maxim
 const card=(l,val,u,w)=>`<div class="${w?'warn':''}"><small>${l}</small><b>${val}</b><small>${u}</small></div>`;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const AX='ABCDEFGHIJKL';
-const CLS={B20:[11.5,0.9],B25:[14.5,1.05],B30:[17,1.15],B35:[19.5,1.3]};
+const CLS={B20:[11.5,0.9],B25:[14.5,1.05],B30:[17,1.15],B35:[19.5,1.3],B40:[22,1.4],B45:[25,1.5]};
 const USE=[['Nhà ở (phòng ở)',1.5],['Văn phòng',2.0],['Lớp học',2.0],['Hành lang, cầu thang',3.0],['Cửa hàng, sảnh',4.0],['Tự nhập',null]];
 const LAY=[{n:'Gạch lát nền',t:10,g:20,f:1.1},{n:'Vữa lót',t:20,g:18,f:1.3},{n:'Bản sàn BTCT',t:100,g:25,f:1.1},{n:'Vữa trát trần',t:15,g:18,f:1.3}];
 const S={};
@@ -530,6 +531,11 @@ function review(){
   const du=secs.filter(c=>c.bar&&c.As>c.Amin*1.01&&c.bar.A/c.Areq>1.3);
   if(du.length)add('y',`Thép chọn dư hơn 30% tại ${du.length} tiết diện`,du.map(c=>`${c.nm}: cần ${n(c.Areq,0)} mm², chọn ${bs(c.bar)} = ${n(c.bar.A,0)} mm² (dư ${n((c.bar.A/c.Areq-1)*100,0)}%)`).join('; ')+'. Do chỉ chọn các thanh cùng đường kính, một lớp; có thể phối hợp hai đường kính để sát hơn.');
   else if(ok.length)add('g','Thép chọn sát yêu cầu','Ở mọi tiết diện, diện tích thép chọn không vượt quá 30% so với yêu cầu.');
+  // 5b. đường kính đai ≥ 1/4 đường kính thép dọc lớn nhất
+  const dmax=Math.max(0,...secs.flatMap(c=>[c.bar?c.bar.d:0,c.barC?c.barC.d:0])),dwi=S.dw;
+  if(dmax){const need=dmax/4,sug=[6,8,10].find(d=>d>=need);
+    if(dwi<need)add('r',`Cốt đai quá nhỏ so với thép dọc: Φ${dwi} < Φ${dmax}/4 = ${n(need,2)} mm`,`Đai phải giữ được thép dọc (nhất là thép chịu nén) không bị cong oằn, nên đường kính đai ≥ 1/4 đường kính thép dọc lớn nhất. Chọn đai ${sug?'Φ'+sug:'lớn hơn'} ở ô cốt đai.`);
+    else add('g',`Đường kính đai đạt: Φ${dwi} ≥ Φ${dmax}/4 = ${n(need,2)} mm`,'Đai đủ cứng để giữ thép dọc đúng vị trí và không cho thép chịu nén bị cong oằn.');}
   // 6. lực cắt
   const Qc=0.3*Rb*b*h0/1e3,Qm=Math.max(...st.map(x=>x.Q));
   if(st.some(x=>!x.ok))add('r',`Lực cắt vượt khả năng của bê tông: Q = ${n(Qm)} kN > 0,3R<sub>b</sub>·b·h₀ = ${n(Qc)} kN`,'Bê tông giữa các vết nứt nghiêng bị nén vỡ, tăng đai cũng không giải quyết được. Phải tăng b hoặc h.');
