@@ -219,7 +219,7 @@ footer{border-top:1px solid var(--line);padding-block:18px;color:var(--mute);fon
 <div class="panel">
 <button class="btn pri" id="xdxf" type="button">Xuất bản vẽ AutoCAD (.dxf)</button>
 <button class="btn pri" id="xxls" type="button">Xuất bảng tính Excel (.xlsx)</button>
-<p class="note" id="xmsg">File DXF vẽ đúng tỷ lệ 1:1, đơn vị mm, chia layer BETONG, THEP, THEP_DAI, KICHTHUOC, CHU.</p>
+<p class="note" id="xmsg">File DXF gồm mặt cắt dọc (in TL 1:50), các mặt cắt ngang phóng to (TL 1:20) và bảng thống kê cốt thép. Đơn vị mm, chia layer BETONG, THEP, THEP_DAI, KICHTHUOC, CHU.</p>
 </div>
 <h3>Đơn giá vật liệu</h3>
 <form id="f4">
@@ -232,7 +232,7 @@ footer{border-top:1px solid var(--line);padding-block:18px;color:var(--mute);fon
 <div>
 <div id="r4"></div>
 <h3>Mặt cắt dọc dầm</h3>
-<div class="scroll"><div class="fig" style="min-width:640px"><svg id="sv4"></svg></div></div>
+<div class="scroll"><div class="fig" style="min-width:640px;min-height:340px"><svg id="sv4"></svg></div></div>
 <p class="note">Hình trên web phóng to chiều cao để dễ nhìn, file DXF đúng tỷ lệ.</p>
 <h3>Mặt cắt ngang</h3>
 <div class="secs" id="secs4"></div>
@@ -496,59 +496,103 @@ function showSteps(){const c=S.secs.find(z=>z.id==$('ssel').value)||S.secs[0];
    `<li>Cốt đai: Q ≤ Q<sub>b</sub> + Q<sub>sw</sub> với c = 2h₀: Q<sub>b</sub> = 0,75R<sub>bt</sub>bh₀, Q<sub>sw</sub> = 1,5q<sub>sw</sub>h₀; s ≤ R<sub>sw</sub>A<sub>sw</sub>/q<sub>sw</sub>, s ≤ R<sub>bt</sub>bh₀²/Q, gần gối s ≤ h₀/2 và 300 mm.</li>`;}
 $('ssel').addEventListener('change',showSteps);
 
-/* ---------- BƯỚC 4: mô hình hình học chung cho web và DXF ---------- */
+/* ---------- BƯỚC 4: mô hình hình học chung cho web và DXF ----------
+   Mặt cắt dọc vẽ 1:1 (in TL 1:50). Mặt cắt ngang vẽ phóng to K = 2,5 lần (in cùng khổ ra TL 1:20).
+   Chữ cao 125 mm trong mô hình → 2,5 mm khi in TL 1:50. */
 let MODEL=[];
 function build(){
-  const {b,h,hs,seg,nn,fix,lab,secs,st,dw,a}=S,M=[],c=25+dw,X=S.X.map(x=>x*1000),LT=X[nn-1];
+  const {b,h,hs,seg,nn,fix,lab,secs,st,dw,a}=S,M=[],c=25+dw,X=S.X.map(x=>x*1000),LT=X[nn-1],TH=125,K=2.5;
   const Ln=(x1,y1,x2,y2,ly,g='E')=>M.push({t:'L',a:[x1,y1,x2,y2],ly,g}),Ci=(x,y,r,ly,g='E')=>M.push({t:'C',a:[x,y,r],ly,g}),
-        Tx=(x,y,ht,s,ly='CHU',g='E',web=1)=>M.push({t:'T',a:[x,y,ht,s],ly,g,web});
-  const bars=[];let mk=1;const add=(d,len,k,desc)=>{const o={mk:mk++,d,len:Math.round(len/10)*10,k,desc};o.kg=o.k*o.len/1000*0.00617*d*d;bars.push(o);return o;};
-  const cx=x=>Math.min(Math.max(x,350),LT-350),D=14,dfl={k:2,d:14},lc=t=>t[0].toLowerCase()+t.slice(1);
-  // bê tông, mép dưới sàn, cột
+        Tx=(x,y,ht,s,ly='CHU',g='E',web=1,al='c',rot=0)=>M.push({t:'T',a:[x,y,ht,s,rot],ly,g,web,al});
+  const bars=[];let mk=1;const add=(d,len,k,desc,shape='thang')=>{const o={mk:mk++,d,len:Math.round(len/10)*10,k,desc,shape};o.kg=o.k*o.len/1000*0.00617*d*d;bars.push(o);return o;};
+  const cx=x=>Math.min(Math.max(x,450),LT-450),D=14,dfl={k:2,d:14},lc=t=>t[0].toLowerCase()+t.slice(1),Lm=e=>seg[e].L*1000;
+  // đường kích thước: nét, gạch chéo 45° ở hai đầu, chữ phía trên
+  const tick=(x,y,g)=>Ln(x-60,y-60,x+60,y+60,'KICHTHUOC',g);
+  const dimH=(x1,x2,y,t,g='E',ext=null)=>{Ln(x1,y,x2,y,'KICHTHUOC',g);tick(x1,y,g);tick(x2,y,g);if(ext!=null){Ln(x1,ext,x1,y-80,'KICHTHUOC',g);Ln(x2,ext,x2,y-80,'KICHTHUOC',g);}
+    Tx((x1+x2)/2,y+110,TH,t??String(Math.round(x2-x1)),'CHU',g,g=='E'?1:0);};
+  const dimV=(y1,y2,x,t,g,ext)=>{Ln(x,y1,x,y2,'KICHTHUOC',g);tick(x,y1,g);tick(x,y2,g);Ln(ext,y1,x-80,y1,'KICHTHUOC',g);Ln(ext,y2,x-80,y2,'KICHTHUOC',g);Tx(x-110,(y1+y2)/2,TH,t,'CHU',g,0,'c',90);};
+  const lb=(o,r)=>`(${o.mk}) ${r.k}%%c${r.d}`;
+  // ===== MẶT CẮT DỌC =====
   Ln(0,0,LT,0,'BETONG');Ln(0,h,LT,h,'BETONG');Ln(0,0,0,h,'BETONG');Ln(LT,0,LT,h,'BETONG');Ln(0,h-hs,LT,h-hs,'BETONG');
   X.forEach((x,j)=>{if(!fix[j].v)return;Ln(x-150,0,x-150,-350,'BETONG');Ln(x+150,0,x+150,-350,'BETONG');
     if(fix[j].t){Ln(x-150,h,x-150,h+350,'BETONG');Ln(x+150,h,x+150,h+350,'BETONG');}
-    Ci(x,-900,180,'KICHTHUOC');Tx(x,-900,140,lab[j]);});
-  // thép cấu tạo trên chạy suốt 2Φ12
-  const tc=add(12,LT-50+300,2,'Thép cấu tạo trên, chạy suốt');
+    Ln(x,-380,x,-950,'KICHTHUOC');Ci(x,-1150,200,'KICHTHUOC');Tx(x,-1150,175,lab[j]);});
+  // thép cấu tạo trên chạy suốt 2Φ12 (bẻ móc 150 hai đầu)
+  const tc=add(12,LT-50+300,2,'Thép cấu tạo trên, chạy suốt','moc');
   Ln(25,h-a,LT-25,h-a,'THEP');Ln(25,h-a,25,h-a-150,'THEP');Ln(LT-25,h-a,LT-25,h-a-150,'THEP');
-  const e1=seg.findIndex(q=>q.t=='sp');Tx((X[e1]+X[e1+1])/2,h+120,110,`(${tc.mk}) 2%%c12`);
+  const e1=seg.findIndex(q=>q.t=='sp');Tx(X[e1]+0.25*Lm(e1),h+150,TH,lb(tc,{k:2,d:12}));
   // thép dưới nhịp
   secs.filter(z=>!z.top).forEach(z=>{const e=z.e,bb=z.bar||dfl,an=Math.max(15*bb.d,200),x1=Math.max(25,X[e]-an),x2=Math.min(LT-25,X[e+1]+an),y=a+(z.i%2?D:0);
-    const o=add(bb.d,x2-x1,bb.k,`Thép dưới ${lc(z.nm)}`);z.mk=o.mk;Ln(x1,y,x2,y,'THEP');Tx((X[e]+X[e+1])/2,-200,110,`(${o.mk}) ${bb.k}%%c${bb.d}`);
-    if(z.barC){const L=z.L*1000,u1=X[e]+0.15*L,u2=X[e+1]-0.15*L,yc=h-a-30,oc=add(z.barC.d,u2-u1,z.barC.k,`Thép trên ${lc(z.nm)} (chịu nén)`);
-      Ln(u1,yc,u2,yc,'THEP');Tx((X[e]+X[e+1])/2,h+260,110,`(${oc.mk}) ${z.barC.k}%%c${z.barC.d}`);}});
+    const o=add(bb.d,x2-x1,bb.k,`Thép dưới ${lc(z.nm)}`);z.mk=o.mk;Ln(x1,y,x2,y,'THEP');Tx(X[e]+0.3*Lm(e),-200,TH,lb(o,bb));
+    if(z.barC){const L=Lm(e),u1=X[e]+0.15*L,u2=X[e+1]-0.15*L,yc=h-a-30,oc=add(z.barC.d,u2-u1,z.barC.k,`Thép trên ${lc(z.nm)} (chịu nén)`);z.mkC=oc.mk;
+      Ln(u1,yc,u2,yc,'THEP');Tx(X[e]+0.75*L,h+150,TH,lb(oc,z.barC));}});
   // thép dưới công xôn (cấu tạo)
   seg.forEach((s,e)=>{if(s.t=='sp')return;const x1=s.t=='cl'?25:X[e]-300,x2=s.t=='cl'?X[e+1]+300:LT-25;
-    const o=add(12,x2-x1,2,`Thép dưới ${lc(s.nm)} (cấu tạo)`);Ln(x1,a+2*D,x2,a+2*D,'THEP');Tx((X[e]+X[e+1])/2,-200,110,`(${o.mk}) 2%%c12`);});
+    const o=add(12,x2-x1,2,`Thép dưới ${lc(s.nm)} (cấu tạo)`);s.mkB=o.mk;Ln(x1,a+2*D,x2,a+2*D,'THEP');Tx((X[e]+X[e+1])/2,-200,TH,lb(o,{k:2,d:12}));});
   // thép trên gối (chịu mô men âm)
   secs.filter(z=>z.top).forEach(z=>{const j=z.j,bb=z.bar||dfl,sl=j>0?seg[j-1]:null,sr=j<nn-1?seg[j]:null;
     const x1=!sl?25:sl.t=='sp'?X[j]-0.3*sl.L*1000:25,x2=!sr?LT-25:sr.t=='sp'?X[j]+0.3*sr.L*1000:LT-25,y=h-a-16;
-    const o=add(bb.d,x2-x1,bb.k,`Thép trên gối ${lab[j]}`);z.mk=o.mk;Ln(x1,y,x2,y,'THEP');Tx(cx(X[j]),h+120,110,`(${o.mk}) ${bb.k}%%c${bb.d}`);
-    if(z.barC){const u1=Math.max(25,X[j]-(sl?0.25*sl.L*1000:0)),u2=Math.min(LT-25,X[j]+(sr?0.25*sr.L*1000:0)),yc=a+28,oc=add(z.barC.d,u2-u1,z.barC.k,`Thép dưới gối ${lab[j]} (chịu nén)`);
-      Ln(u1,yc,u2,yc,'THEP');Tx(cx(X[j]),-300,110,`(${oc.mk}) ${z.barC.k}%%c${z.barC.d}`);}});
-  // cốt đai
+    const o=add(bb.d,x2-x1,bb.k,`Thép trên gối ${lab[j]}`);z.mk=o.mk;Ln(x1,y,x2,y,'THEP');Tx(cx(X[j]),h+150,TH,lb(o,bb));
+    if(z.barC){const u1=Math.max(25,X[j]-(sl?0.25*sl.L*1000:0)),u2=Math.min(LT-25,X[j]+(sr?0.25*sr.L*1000:0)),yc=a+28,oc=add(z.barC.d,u2-u1,z.barC.k,`Thép dưới gối ${lab[j]} (chịu nén)`);z.mkC=oc.mk;
+      Ln(u1,yc,u2,yc,'THEP');Tx(sr?X[j]+0.15*sr.L*1000:X[j]-0.15*sl.L*1000,-380,TH,lb(oc,z.barC));}});
+  // cốt đai (ghi chú đặt dưới dầm, không đè lên thép)
   const wl=2*(b-2*c)+2*(h-2*c)+2*10*dw;
   st.forEach((w,e)=>{const x0=X[e]+(fix[e].v?150:50),x1=X[e+1]-(fix[e+1].v?150:50);let cnt=0;
     const put=(from,to,s)=>{for(let x=from;x<=to+1;x+=s){Ln(x,c,x,h-c,'THEP_DAI');cnt++;}};
     if(w.t=='sp'){const q=(x1-x0)/4;put(x0+50,x0+q,w.s1);put(x0+q+w.s2,x1-q-w.s2/2,w.s2);put(x1-q,x1-50,w.s1);}else put(x0+50,x1-50,w.s1);
-    const o=add(dw,wl,cnt,`Cốt đai ${lc(w.nm)} (${w.t=='sp'?`a${w.s1}/a${w.s2}`:`a${w.s1}`})`);
-    Tx((X[e]+X[e+1])/2,h/2,90,`(${o.mk}) %%c${dw} ${w.t=='sp'?`a${w.s1}/a${w.s2}`:`a${w.s1}`}`,'CHU','E',0);});
-  // kích thước
-  Ln(0,-550,LT,-550,'KICHTHUOC');X.forEach(x=>Ln(x,-500,x,-600,'KICHTHUOC'));
-  seg.forEach((s,e)=>Tx((X[e]+X[e+1])/2,-430,110,String(Math.round(s.L*1000))));
-  // mặt cắt ngang (có phần sàn hai bên)
-  secs.forEach((z,k)=>{const g='S'+k,sf=300,ox=k*Math.max(1400,b+1100),oy=-3000,bb=z.bar||dfl;
-    Ln(ox-sf,oy+h,ox+b+sf,oy+h,'BETONG',g);Ln(ox-sf,oy+h-hs,ox,oy+h-hs,'BETONG',g);Ln(ox+b,oy+h-hs,ox+b+sf,oy+h-hs,'BETONG',g);
-    Ln(ox-sf,oy+h-hs,ox-sf,oy+h,'BETONG',g);Ln(ox+b+sf,oy+h-hs,ox+b+sf,oy+h,'BETONG',g);
-    Ln(ox,oy,ox+b,oy,'BETONG',g);Ln(ox,oy,ox,oy+h-hs,'BETONG',g);Ln(ox+b,oy,ox+b,oy+h-hs,'BETONG',g);
-    const e0=c-dw/2;Ln(ox+e0,oy+e0,ox+b-e0,oy+e0,'THEP_DAI',g);Ln(ox+b-e0,oy+e0,ox+b-e0,oy+h-e0,'THEP_DAI',g);Ln(ox+b-e0,oy+h-e0,ox+e0,oy+h-e0,'THEP_DAI',g);Ln(ox+e0,oy+h-e0,ox+e0,oy+e0,'THEP_DAI',g);
-    const row=(r,y)=>{const x0=ox+c+r.d/2,x1=ox+b-c-r.d/2;for(let i=0;i<r.k;i++)Ci(r.k>1?x0+(x1-x0)*i/(r.k-1):ox+b/2,y,r.d/2,'THEP',g);};
-    const sp=z.top?(secs.find(q=>!q.top&&q.e==z.j-1)||secs.find(q=>!q.top&&q.e==z.j))?.bar:null;
-    if(z.top){row(bb,oy+h-c-bb.d/2);row({k:2,d:12},oy+h-c-bb.d-25-6);const bot=z.barC||sp||{k:2,d:12};row(bot,oy+c+bot.d/2);}
-    else{row(bb,oy+c+bb.d/2);const tp=z.barC||{k:2,d:12};row(tp,oy+h-c-tp.d/2);}
-    Tx(ox+b/2,oy-150,80,`${z.id}-${z.id}`,'CHU',g);Tx(ox+b/2,oy-270,60,`${b}x${h}`,'CHU',g);});
-  Tx(0,h+600,180,'MAT CAT DOC DAM LIEN TUC');Tx(0,-2300,140,'CAC MAT CAT NGANG','CHU','E',0);
+    const sp=w.t=='sp'?`a${w.s1}/a${w.s2}`:`a${w.s1}`,o=add(dw,wl,cnt,`Cốt đai ${lc(w.nm)} (${sp})`,'dai');w.mk=o.mk;
+    Tx(w.t=='sp'?X[e]+0.7*Lm(e):(X[e]+X[e+1])/2,w.t=='sp'?-200:-380,TH,`(${o.mk}) %%c${dw} ${sp}`);});
+  // kích thước: chuỗi theo nhịp + tổng chiều dài
+  seg.forEach((s,e)=>dimH(X[e],X[e+1],-650));dimH(0,LT,-900);
+  // vị trí các mặt cắt ngang trên mặt cắt dọc
+  secs.forEach(z=>{let xm;
+    if(z.top){const j=z.j;xm=j<nn-1?X[j]+Math.min(900,0.25*Lm(j)):X[j]-Math.min(900,0.25*Lm(j-1));}
+    else{const e=z.e,L=Lm(e);xm=X[e]+Math.min(Math.max(seg[e].Mmax.xl*1000,0.4*L),0.6*L);}
+    z.xm=xm;Ln(xm,h+60,xm,h+330,'KICHTHUOC');Ln(xm,-60,xm,-120,'KICHTHUOC');Ln(xm-80,h+330,xm,h+330,'KICHTHUOC');Tx(xm,h+450,175,z.id);});
+  Tx(0,h+900,250,'MAT CAT DOC DAM LIEN TUC  -  TL 1:50','CHU','E',0,'l');
+  // ===== MẶT CẮT NGANG (phóng to K lần) =====
+  const sf=300,gap=K*(b+2*sf)+2600,top=-1900;let ox=0;
+  Tx(0,top+300,250,'CAC MAT CAT NGANG  -  TL 1:20','CHU','E',0,'l');
+  secs.forEach((z,k)=>{const g='S'+k,oy=top-K*h,P=(x,y)=>[ox+K*(x+sf),oy+K*y],L2=(x1,y1,x2,y2,ly)=>{const p=P(x1,y1),q=P(x2,y2);Ln(p[0],p[1],q[0],q[1],ly,g);};
+    // bê tông: sườn + hai bên sàn
+    L2(-sf,h,b+sf,h,'BETONG');L2(-sf,h-hs,0,h-hs,'BETONG');L2(b,h-hs,b+sf,h-hs,'BETONG');L2(-sf,h-hs,-sf,h,'BETONG');L2(b+sf,h-hs,b+sf,h,'BETONG');
+    L2(0,0,b,0,'BETONG');L2(0,0,0,h-hs,'BETONG');L2(b,0,b,h-hs,'BETONG');
+    const e0=c-dw/2;L2(e0,e0,b-e0,e0,'THEP_DAI');L2(b-e0,e0,b-e0,h-e0,'THEP_DAI');L2(b-e0,h-e0,e0,h-e0,'THEP_DAI');L2(e0,h-e0,e0,e0,'THEP_DAI');
+    const rows=[];const row=(r,y,m)=>{const x0=c+r.d/2,x1=b-c-r.d/2;for(let i=0;i<r.k;i++){const p=P(r.k>1?x0+(x1-x0)*i/(r.k-1):b/2,y);Ci(p[0],p[1],K*r.d/2,'THEP',g);}rows.push({y,r,m});};
+    const bb=z.bar||dfl;
+    if(z.top){const sl=secs.find(q=>!q.top&&q.e==z.j-1),sr=secs.find(q=>!q.top&&q.e==z.j),cs=seg[z.j]&&seg[z.j].t!='sp'?seg[z.j]:seg[z.j-1]&&seg[z.j-1].t!='sp'?seg[z.j-1]:null;
+      row(bb,h-c-bb.d/2,z.mk);row({k:2,d:12},h-c-bb.d-25-6,tc.mk);
+      const bot=z.barC?{r:z.barC,m:z.mkC}:(sl||sr)?{r:(sl||sr).bar||dfl,m:(sl||sr).mk}:{r:{k:2,d:12},m:cs?cs.mkB:tc.mk};row(bot.r,c+bot.r.d/2,bot.m);}
+    else{row(bb,c+bb.d/2,z.mk);const tp=z.barC?{r:z.barC,m:z.mkC}:{r:{k:2,d:12},m:tc.mk};row(tp.r,h-c-tp.r.d/2,tp.m);}
+    // ghi chú thép bằng đường dẫn sang phải
+    const xr=P(b+sf,0)[0]+250;
+    const ws=st[z.top?(z.j<nn-1?z.j:z.j-1):z.e],lab2=rows.map(q=>({p:P(b-c-q.r.d/2,q.y),t:`(${q.m}) ${q.r.k}%%c${q.r.d}`}));
+    lab2.push({p:P(b-e0,h*0.5),t:`(${ws.mk}) %%c${dw} a${z.top?ws.s1:ws.s2}`});
+    // xếp chữ ghi chú từ trên xuống, cách nhau tối thiểu 230 để không đè nhau
+    lab2.sort((u,w)=>w.p[1]-u.p[1]);let prev=1e9;lab2.forEach(q=>{q.ty=Math.min(q.p[1],prev-230);prev=q.ty;});
+    lab2.forEach(q=>{Ln(q.p[0],q.p[1],xr,q.ty,'KICHTHUOC',g);Ln(xr,q.ty,xr+250,q.ty,'KICHTHUOC',g);Tx(xr+300,q.ty,TH,q.t,'CHU',g,0,'l');});
+    // kích thước b, h, hs (ghi giá trị thật)
+    const pb=P(0,0),pr=P(b,0),pt=P(0,h),pl=P(-sf,0);
+    dimH(pb[0],pr[0],pb[1]-350,String(b),g,pb[1]-60);
+    dimV(pb[1],pt[1],pl[0]-300,String(h),g,pl[0]-60);
+    const ph=P(-sf,h-hs);dimV(ph[1],pt[1],pl[0]-650,String(hs),g,pl[0]-60);
+    Tx(P(b/2,0)[0],pb[1]-950,175,`MAT CAT ${z.id}-${z.id}`,'CHU',g);
+    ox+=gap;});
+  // ===== BẢNG THỐNG KÊ CỐT THÉP =====
+  const W=[700,3000,800,1200,700,1400,1400],HR=500,tx0=0,ty0=top-K*h-2300,cols=W.reduce((p,w)=>{p.push(p[p.length-1]+w);return p;},[0]),TW=cols[cols.length-1];
+  const nr=bars.length+2,yB=ty0-nr*HR;
+  Tx(tx0,ty0+300,250,'BANG THONG KE COT THEP','CHU','TB',0,'l');
+  for(let r=0;r<=nr;r++)Ln(tx0,ty0-r*HR,tx0+TW,ty0-r*HR,'KICHTHUOC','TB');
+  cols.forEach((x,i)=>Ln(tx0+x,ty0,tx0+x,i>0&&i<cols.length-1?yB+HR:yB,'KICHTHUOC','TB'));Ln(tx0+TW,ty0,tx0+TW,yB,'KICHTHUOC','TB');
+  const cell=(r,ci,t,al='c')=>Tx(al=='c'?tx0+cols[ci]+W[ci]/2:tx0+cols[ci]+120,ty0-r*HR-HR/2,TH,String(t),'CHU','TB',0,al);
+  ['SH','HINH DANG','%%c (mm)','DAI (mm)','SL','TONG DAI (m)','KL (kg)'].forEach((t,i)=>cell(0,i,t));
+  bars.forEach((o,i)=>{const r=i+1,yc=ty0-r*HR-HR/2,xa=tx0+cols[1]+300,xb=tx0+cols[2]-300;
+    cell(r,0,o.mk);cell(r,2,o.d);cell(r,3,o.len);cell(r,4,o.k);cell(r,5,(o.k*o.len/1000).toFixed(2));cell(r,6,o.kg.toFixed(2));
+    if(o.shape=='dai'){const hh=320,ww=hh*(b-2*c)/(h-2*c),xm=(xa+xb)/2;Ln(xm-ww/2,yc-hh/2,xm+ww/2,yc-hh/2,'THEP','TB');Ln(xm+ww/2,yc-hh/2,xm+ww/2,yc+hh/2,'THEP','TB');
+      Ln(xm+ww/2,yc+hh/2,xm-ww/2,yc+hh/2,'THEP','TB');Ln(xm-ww/2,yc+hh/2,xm-ww/2,yc-hh/2,'THEP','TB');Tx(xm+ww/2+90,yc,100,`${b-2*c}x${h-2*c}`,'CHU','TB',0,'l');}
+    else{Ln(xa,yc-40,xb,yc-40,'THEP','TB');if(o.shape=='moc'){Ln(xa,yc-40,xa,yc-160,'THEP','TB');Ln(xb,yc-40,xb,yc-160,'THEP','TB');}Tx((xa+xb)/2,yc+90,100,String(o.len),'CHU','TB',0);}});
+  Tx(tx0+cols[1]/2+W[1]/2,yB+HR/2,TH,'TONG KHOI LUONG','CHU','TB',0);cell(nr-1,6,bars.reduce((s,o)=>s+o.kg,0).toFixed(2));
+  Tx(tx0,yB-400,TH,'GHI CHU: KICH THUOC TINH BANG mm. BE TONG '+$('cls').value+', THEP DOC '+($('rs').value=='350'?'CB400-V':'CB300-V')+', THEP DAI CB240-T. LOP BAO VE 25 mm.','CHU','TB',0,'l');
   MODEL=M;S.bars=bars;
 }
 function calc4(){
@@ -567,24 +611,24 @@ function calc4(){
    `</tbody><tfoot><tr><td colspan="6">Tổng cộng</td><td>${n(tot,2)}</td></tr></tfoot>`;
 }
 function secSVG(k){
-  const pr=MODEL.filter(p=>p.g=='S'+k&&p.t!='T');if(!pr.length)return'';
+  const pr=MODEL.filter(p=>p.g=='S'+k&&p.t!='T'&&p.ly!='KICHTHUOC');if(!pr.length)return'';
   let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;pr.forEach(p=>{const a=p.a;const xs=p.t=='L'?[a[0],a[2]]:[a[0]-a[2],a[0]+a[2]],ys=p.t=='L'?[a[1],a[3]]:[a[1]-a[2],a[1]+a[2]];
     x0=Math.min(x0,...xs);x1=Math.max(x1,...xs);y0=Math.min(y0,...ys);y1=Math.max(y1,...ys);});
-  const pad=40;return `<svg viewBox="${x0-pad} ${-y1-pad} ${x1-x0+2*pad} ${y1-y0+2*pad}" preserveAspectRatio="xMidYMid meet">`+pr.map(p=>{const a=p.a,col=p.ly=='BETONG'?'var(--ink)':p.ly=='THEP_DAI'?'var(--acc)':'var(--steel)';
-    return p.t=='L'?`<line x1="${a[0]}" y1="${-a[1]}" x2="${a[2]}" y2="${-a[3]}" stroke="${col}" stroke-width="${p.ly=='BETONG'?6:4}"/>`:`<circle cx="${a[0]}" cy="${-a[1]}" r="${a[2]}" fill="${col}"/>`;}).join('')+`</svg>`;
+  const pad=60;return `<svg viewBox="${x0-pad} ${-y1-pad} ${x1-x0+2*pad} ${y1-y0+2*pad}" preserveAspectRatio="xMidYMid meet">`+pr.map(p=>{const a=p.a,col=p.ly=='BETONG'?'var(--ink)':p.ly=='THEP_DAI'?'var(--acc)':'var(--steel)';
+    return p.t=='L'?`<line x1="${a[0]}" y1="${-a[1]}" x2="${a[2]}" y2="${-a[3]}" stroke="${col}" stroke-width="${p.ly=='BETONG'?1.6:1.2}" vector-effect="non-scaling-stroke"/>`:`<circle cx="${a[0]}" cy="${-a[1]}" r="${a[2]}" fill="${col}"/>`;}).join('')+`</svg>`;
 }
 function drawSecs(id){
   $(id).innerHTML=S.secs.map((z,k)=>`<div class="sec">${secSVG(k)}<b>${z.id}-${z.id}</b><small>${z.bar?bs(z.bar)+(z.top?' trên':' dưới'):'không đạt'}${z.barC?' + '+bs(z.barC)+' nén':''}</small><small>${z.mode}</small></div>`).join('');
 }
 function draw4(){
   const s=$('sv4'),W=s.clientWidth,H=s.clientHeight;if(!W||!MODEL.length)return;
-  const {h}=S,LT=S.Ltot*1000,sh=(W-70)/LT,sv=Math.min(130/h,(H-150)/(h+1000)),ox=35,oy=60+(h+320)*sv;
+  const {h}=S,LT=S.Ltot*1000,sh=(W-70)/LT,sv=Math.min(130/h,(H-70)/(h+1950)),ox=35,oy=28+(h+600)*sv;
   const X=x=>ox+x*sh,Y=y=>oy-y*sv,col={BETONG:'var(--ink)',THEP:'var(--steel)',THEP_DAI:'var(--acc)',KICHTHUOC:'var(--mute)',CHU:'var(--ink)'};
   s.innerHTML=MODEL.filter(p=>p.g=='E').map(p=>{const a=p.a;
-    if(p.t=='L')return `<line x1="${X(a[0])}" y1="${Y(a[1])}" x2="${X(a[2])}" y2="${Y(a[3])}" stroke="${col[p.ly]}" stroke-width="${p.ly=='THEP'?2.2:p.ly=='THEP_DAI'?0.8:1.4}"/>`;
+    if(p.t=='L')return `<line x1="${X(a[0])}" y1="${Y(a[1])}" x2="${X(a[2])}" y2="${Y(a[3])}" stroke="${col[p.ly]}" stroke-width="${p.ly=='THEP'?2.2:p.ly=='THEP_DAI'?0.8:1.1}"/>`;
     if(p.t=='C')return `<circle cx="${X(a[0])}" cy="${Y(a[1])}" r="11" fill="var(--bg)" stroke="${col[p.ly]}"/>`;
     if(!p.web)return '';
-    const big=a[3].startsWith('MAT');return `<text x="${X(a[0])}" y="${Y(a[1])+4}" text-anchor="${big?'start':'middle'}" ${big?'font-weight="600"':''} fill="${p.ly=='CHU'&&/\(\d+\)/.test(a[3])?'var(--steel)':'var(--ink)'}">${esc(big?'Mặt cắt dọc dầm':a[3].replace(/%%c/g,'Φ'))}</text>`;}).join('');
+    const big=a[3].startsWith('MAT');return `<text x="${X(a[0])}" y="${Y(a[1])+4}" text-anchor="${big?'start':'middle'}" ${big?'font-weight="600"':''} font-size="11.5" fill="${/^\(\d+\)/.test(a[3])?'var(--steel)':'var(--ink)'}">${esc(big?'Mặt cắt dọc dầm':a[3].replace(/%%c/g,'Φ'))}</text>`;}).join('');
 }
 
 /* ---------- ĐÓNG GÓI FILE: ZIP không nén (dùng cho .xlsx) ---------- */
@@ -643,7 +687,7 @@ function dxf(){
   MODEL.forEach(p=>{const a=p.a;
     if(p.t=='L'){w(0,'LINE');w(8,p.ly);w(10,f(a[0]));w(20,f(a[1]));w(30,'0.0');w(11,f(a[2]));w(21,f(a[3]));w(31,'0.0');}
     else if(p.t=='C'){w(0,'CIRCLE');w(8,p.ly);w(10,f(a[0]));w(20,f(a[1]));w(30,'0.0');w(40,f(a[2]));}
-    else{w(0,'TEXT');w(8,p.ly);w(10,f(a[0]));w(20,f(a[1]));w(30,'0.0');w(40,f(a[2]));w(1,enc(a[3]));w(72,1);w(73,2);w(11,f(a[0]));w(21,f(a[1]));w(31,'0.0');}});
+    else{w(0,'TEXT');w(8,p.ly);w(10,f(a[0]));w(20,f(a[1]));w(30,'0.0');w(40,f(a[2]));w(1,enc(a[3]));if(a[4])w(50,f(a[4]));w(72,p.al=='l'?0:1);w(73,2);w(11,f(a[0]));w(21,f(a[1]));w(31,'0.0');}});
   w(0,'ENDSEC');w(0,'EOF');return o.join('\r\n')+'\r\n';
 }
 function xlsx(){
